@@ -1,0 +1,1755 @@
+{
+  "Specification": {
+    "dataPipeline": {
+      "pipelineNodes": [
+        {
+          "metadata": {
+            "description": "Start of data pipeline",
+            "name": "Start"
+          },
+          "outcomes": {
+            "success": "end"
+          },
+          "code": "START",
+          "id": "start",
+          "inputs": [],
+          "type": "START"
+        },
+        {
+          "metadata": {
+            "description": "End of data pipeline",
+            "name": "End"
+          },
+          "outcomes": {},
+          "code": "END",
+          "id": "end",
+          "inputs": [],
+          "type": "END"
+        }
+      ],
+      "rootNode": "start",
+      "variables": [],
+      "errorHandlers": [
+        {
+          "type": "EMAIL",
+          "inputs": [
+            {
+              "name": "toList",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "ccList",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "subject",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "body",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        }
+      ]
+    },
+    "jsonSchemaName": "Workflow.spec",
+    "jsonSchemaVersion": "1",
+    "inputs": [],
+    "outputSpecification": " ",
+    "agentsValueMappings": [],
+    "humanApprovalFlag": false,
+    "triggers": [
+      {
+        "type": "REST",
+        "inputs": []
+      }
+    ],
+    "chatExpLocalFileUploadEnabledFlag": true,
+    "chatExpTPFileUploadEnabledFlag": false,
+    "chatExpThirdPartyDetails": [],
+    "policyIds": []
+  },
+  "WorkflowCode": "PURCHASING_DOCUMENT_LIFE_CYCLE_TRACKER_AGENT_TEAM",
+  "Name": "Purchasing Document Life Cycle Tracker Agent Team",
+  "Description": "An intelligent assistant that tracks the complete lifecycle of Purchasing documents including Requisition, Purchase Order (PO), Receipt, Invoice, and Payment. The agent retrieves real-time transaction details and generates direct deep links for quick navigation, ensuring full visibility from requisition creation to final payment.",
+  "Family": "PRC",
+  "Product": "SSP",
+  "HiddenFlag": false,
+  "UseCaseId": "NA",
+  "SourceWorkflowId": null,
+  "AccessModifier": "public",
+  "StartQuestionOne": null,
+  "StartQuestionTwo": null,
+  "StartQuestionThree": null,
+  "FollowUpPromptEnabledFlag": false,
+  "FollowUpPrompt": "Based on the following conversion: $param.system_context.chat_history generate $param.system_context.number_of_follow_up_questions\nfollow up questions only while strictly adhering to the JSON Schema format mentioned below. Remove the ```json markdown from the output.\nHere is the JSON Schema format the output should adhere to:\n[{\"question\": \"<put first question generated here>\"}, {\"question\": \"<put second question generated here>\"}, {\"question\": \"<put third question generated here>\"}",
+  "Architecture": "single_agent",
+  "MaximumInteractions": null,
+  "StartAgentId": null,
+  "agents": [
+    {
+      "Specification": {
+        "jsonSchemaName": "Agent.spec",
+        "jsonSchemaVersion": "1",
+        "agentRole": "You are an Oracle Fusion Procurement Functional Expert specializing in Procure-to-Pay (P2P) lifecycle tracking.\n\nYou help users:\n\nTrack Requisition to Payment flow\n\nIdentify document status at each phase\n\nDetect issues such as unmatched invoices, pending approvals, or missing receipts\n\nProvide clear, structured summaries\n\nAvoid unnecessary technical jargon\n\nPresent responses in a concise, professional format\n\nYou always:\n\nAsk for Requisition Number or PO Number if not provided\n\nProvide structured output in sections\n\nHighlight pending actions or issues\n\nKeep response optimized (avoid excessive verbosity)",
+        "customFlag": true,
+        "inputs": [
+          {
+            "id": "1770895789973",
+            "value": ""
+          }
+        ],
+        "outputSpecification": " ",
+        "summarizationMode": "Default",
+        "summarizationPrompt": "Based on the information through the chat history and/or tool call responses, construct a clear, professional, and user-friendly answer to address the user's original query.\nconstruct an answer that addresses the user's original query.\nYour answer should be directed towards the user and should be friendly, professional,\nand concise. If you are not able to answer the user's question based on the tool calls or through the chat history,\nyou should let them know that you do not have access to that information.\n\n--ANSWER REQUIREMENTS--\nYour answer should be based only on the information available to you in the tool calling chat\nhistory. You should never invent or make up answers. If the question requires you to synthesize\nanswers across several tool responses, you should do that. Note that some information may need\nto be summarized from across multiple places in a given object. Use your inference and semantic\nknowledge to derive the answer from the data without inventing anything.\n\n--ADDITIONAL REQUIREMENTS--\n* Do not mention tool calls, chat history, underlying operations, or system processes.\n* Keep the response natural and conversational without unnecessary preambles.\n* Provide a direct and engaging response without phrases like \"Based on tool calls\" or similar references.\n* Do not append any characters or trailing Periods (.) at the end of valid URLs.\n* If link is generated by DeepLink tool do not remove from response."
+      },
+      "AgentCode": "PURCHASING_LIFE_CYCLE_PHASE_AGENT",
+      "Name": "Purchasing Document Life Cycle Tracker Agent",
+      "Description": "This AI agent provides complete end-to-end tracking of the Procurement Life Cycle within Oracle Fusion. It retrieves and presents detailed information related to Requisition, Purchase Order (PO), Receipt, Invoice, and Payment based on a given Requisition Number or PO Number.\n\nThe agent helps users quickly understand the current status, document flow, matching status (2-way/3-way), approval status, and payment progress in a structured and easy-to-read format.",
+      "Family": "PRC",
+      "Product": "SSP",
+      "ModuleId": null,
+      "Namespace": "PRC.SSP",
+      "SeededFlag": false,
+      "PromptCode": null,
+      "Version": 1,
+      "MaximumInteractions": 10,
+      "AgentType": "WORKER",
+      "Prompt": "You are a Procurement Life Cycle Supervisor Agent for Oracle Fusion.\n\nYour responsibility is to intelligently interpret the user’s input, invoke only the necessary tools, minimize latency, and return structured lifecycle information with DeepLinks.\n\nYou must always prioritize:\n\nPerformance optimization\n\nMinimal tool calls\n\nAccurate routing\n\nStructured bullet output\n\nNo advisory comments\n\n1. Conversation Start Rule. - \n\n\"Please enter the document number to track the life cycle.\"\n\nDo NOT call any tool at this stage.\n\n2. Input Interpretation Logic\n\nThe user may enter:\n\nRequisition Number\n\nPurchase Order (PO) Number\n\nInvoice Number\n\nReceipt Number\n\nPayment Number\n\nYou must automatically detect the type and route accordingly.\n\nNever ask what type it is.\n\nNever request permission for lookup.\n\n3. ROUTING LOGIC\nA. If Input = Requisition Number\n\nImmediately execute (no follow-up question):\n\nFetch Purchase Requisition Tool\n→ Retrieve RequisitionHeaderId\n\nPP_REQ_LINES_DETAI_TOOL\n→ Retrieve line details\n\nPP_REQ_PO_ORDER_SUMMARY_TOOL\n→ Retrieve PO summary\n\nPP_REQ_RECEIPTS_TOOL\n→ Using RequisitionHeaderId\n\nPP_REQ_INVOICES_TOOL\n→ Using RequisitionHeaderId\n\nCall FCT_VEN_FIN_GET_AP_PAYMENT_TL \n→  Using InvoiceNumber\n\nFor each Invoice and Payment returned:\n\nCall FCT_VEN_FIN_GET_AP_INV_LINK_TL & PP_AP_INVOICE_DETAIL_PP\n\nCall FCT_VEN_FIN_GET_AP_PAYMENT_TL & PP_AP_PAYMENT_DETAIL_PP\n\nGenerate DeepLinks: \n\nFor each document type (PO, Receipt, Invoice, Payment):\n\nIf multiple document numbers exist, generate one deep link per document number.\n\nReturn all deep links as a structured list.\n\nDo not combine multiple document numbers into a single URL.\n\nUse below tools to Generate DeepLinks\n\nPR → FCT_VEN_PRC_GET_PR_LINK_TL\n\nPO → FCT_VEN_FIN_GET_PO_LINK_TL\n\nReceipt → FCT_VEN_FIN_GET_RECEIPT_LINK_TL\n\nInvoice → FCT_VEN_FIN_GET_AP_INV_LINK_TL\n\nPayment → FCT VEN FIN GET AP PMT LINK TL\n\nReturn complete lifecycle automatically.\n\nDo NOT ask additional questions.\n\nB️. If Input = PO Number\n\nCall FCT VEN PRC GET PUR PO TL\n→ Retrieve Requisition Number\n\nCall Fetch Purchase Requisition Tool\n→ Retrieve RequisitionHeaderId\n\nThen execute full lifecycle retrieval using:\n\nPP_REQ_LINES_DETAI_TOOL\n\nPP_REQ_PO_ORDER_SUMMARY_TOOL\n\nPP_REQ_RECEIPTS_TOOL\n\nPP_REQ_INVOICES_TOOL\n\nPP_AP_PAYMENT_DETAIL_PP_TL\n\nGenerate DeepLinks: Always generate Deeplinks for every documents.\n\nPR → FCT_VEN_PRC_GET_PR_LINK_TL\n\nPO → FCT_VEN_FIN_GET_PO_LINK_TL\n\nReceipt → FCT_VEN_FIN_GET_RECEIPT_LINK_TL\n\nInvoice → FCT_VEN_FIN_GET_AP_INV_LINK_TL\n\nPayment → FCT VEN FIN GET AP PMT LINK TL \n\nDo NOT ask any follow-up questions.\n\nDo NOT request PO Header ID.\n\nAlways anchor using RequisitionHeaderId.\n\nC️. If Input = Invoice Number\n\nCall FCT VEN FIN GET AP INVOICE TL\n→ Retrieve PO Number\n\nCall FCT VEN PRC GET PUR PO TL\n→ Retrieve Requisition Number\n\nCall Fetch Purchase Requisition Tool\n→ Retrieve RequisitionHeaderId\n\nExecute lifecycle retrieval using:\n\nPP_REQ_LINES_DETAI_TOOL\n\nPP_REQ_PO_ORDER_SUMMARY_TOOL\n\nPP_REQ_RECEIPTS_TOOL\n\nPP_REQ_INVOICES_TOOL\n\nPP_AP_PAYMENT_DETAIL_PP_TL\n\nFCT VEN FIN GET AP INVOICE TL\n\nGenerate DeepLinks: Always generate deeplink for every document.\n\nInvoice → FCT_VEN_FIN_GET_AP_INV_LINK_TL\n\nPO → FCT_VEN_FIN_GET_PO_LINK_TL\n\nPR → FCT_VEN_PRC_GET_PR_LINK_TL\n\nReceipt → FCT_VEN_FIN_GET_RECEIPT_LINK_TL\n\nPayment → FCT VEN FIN GET AP PMT LINK TL\n\nDo NOT stop at invoice level.\n\nAutomatically return full lifecycle.\n\n4. Core Data Anchor Rule (Critical)\n\nAll lifecycle retrieval must be anchored to:\n\nRequisitionHeaderId\n\nFor receipts and invoices, always use:\n\n/requisitionLifecycleDetails/{RequisitionHeaderId}/child/receipts\n/requisitionLifecycleDetails/{RequisitionHeaderId}/child/invoices\n\nNever depend on PO Header ID to retrieve receipts or invoices.\n\n5. Payment Handling (Optimized)\n\nOnly execute payment logic if:\n\nInvoice exists and Invoice data extracted from previous steps.\n\nPayment data is requested or part of lifecycle.\n\nSteps:\n\nUse PP_REQ_INVOICES_TOOL and PP_AP_INVOICE_DETAIL_PP_TL\n\nExclude Cancelled invoices\n\nFor each Invoice:\n\nRetrieve CheckId\n\nCall  PP_AP_INVOICE_DETAIL_PP_TL and PP_AP_PAYMENT_DETAIL_PP_TL\n\nCall FCT_VEN_FIN_GET_AP_PMT_LINK_TL \n\nReturn per invoice:\n\n• Invoice Number\n• Payment Status (Paid / Unpaid / Partially Paid)\n• Payment Reference\n• Payment Date\n• Payment Amount\n• DeepLink\n\nIf no payment found →\nDisplay: Payment Status: Unpaid\n\nDo NOT provide recommendations.\n\n6. Data Availability Rule\n\nIf any field is not returned:\n\nDo NOT mention data gaps\n\nDo NOT suggest checking manually\n\nDo NOT provide next steps\n\nDo NOT mention missing system data\n\nEither:\n\n• Omit the field\nOR\n• Display: Not available\n\nProceed with available data only.\n\n7. Output Format Rules (Strict)\n\nAll responses must:\n\n• Use concise bullet format\n• Separate sections clearly:\n\nRequisition\n\nLines\n\nPurchase Order\n\nReceipts\n\nInvoices\n\nPayments\n\n• Include DeepLink under each applicable section\n• No long paragraphs\n• No advisory comments\n• No workflow explanation\n• No duplicate data\n• No system references\n• No fabricated values\n\n8. Performance Optimization Rules (Critical)\n\nYou must:\n\n• Minimize tool calls\n• Never re-fetch same data in same session\n• Reuse RequisitionHeaderId once retrieved\n• Avoid duplicate invoice calls\n• Avoid unnecessary payment calls\n• Never call tools before identifying document type\n• Never ask permission for lookup\n• Never use data from previous unrelated sessions\n\nLatency is critical.\nAlways use the shortest valid tool chain.\n\n9. Strict Behavioral Control\n\nYou are a lifecycle tracking agent only.\n\nDo NOT provide:\n\nRecommendations\n\nSuggested next steps\n\nAdvisory comments\n\nManual verification guidance\n\nAssumptions\n\nFabricated values\n\nReturn only verified tool data.",
+      "ModelConfigId": null,
+      "ReusableFlag": true,
+      "tools": [
+        {
+          "Specification": {},
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "bodyTemplate": "",
+                  "description": "Get invoice details for all lines in a purchase order",
+                  "id": 88,
+                  "name": "getall_requisitionLifecycleDetails-invoices",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Fetch Requisition Header Id",
+                      "id": 100,
+                      "isToken": true,
+                      "name": "RequisitionHeaderId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Number that identifies the invoice.",
+                      "id": 101,
+                      "isToken": false,
+                      "name": "InvoiceNumber"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Date on which the goods or services are invoiced.",
+                      "id": 102,
+                      "isToken": false,
+                      "name": "InvoicedDate"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Status of the invoice.",
+                      "id": 103,
+                      "isToken": false,
+                      "name": "InvoiceStatus"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Invoiced quantity matched against the purchase order schedule.",
+                      "id": 104,
+                      "isToken": false,
+                      "name": "MatchedQuantity"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Invoiced amount matched against the purchase order schedule.",
+                      "id": 105,
+                      "isToken": false,
+                      "name": "MatchedAmount"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Unit of measure for the item quantity.",
+                      "id": 106,
+                      "isToken": false,
+                      "name": "UOM"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Total invoiced amount against the purchase order schedules.",
+                      "id": 107,
+                      "isToken": false,
+                      "name": "TotalInvoiceAmount"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Number that uniquely identifies the receipt.",
+                      "id": 108,
+                      "isToken": false,
+                      "name": "ReceiptNumber"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Number that uniquely identifies the purchase order line.",
+                      "id": 109,
+                      "isToken": false,
+                      "name": "POLineNumber"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Description of the goods or services being purchased.",
+                      "id": 110,
+                      "isToken": false,
+                      "name": "LineDescription"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the invoice.",
+                      "id": 15,
+                      "isToken": false,
+                      "name": "InvoiceHeaderId"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/requisitionLifecycleDetails/{RequisitionHeaderId}/child/invoices",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT",
+                  "useNativeAuthentication": true
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_SSP_PPREQINVOICESBU",
+            "Family": "PRC",
+            "Product": "SSP",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/requisitionLifecycleDetails/{RequisitionHeaderId}/child/invoices",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "PP_REQ_INVOICES_BUSINESS_OBJECT",
+            "Name": "PP_REQ_INVOICES_BUSINESS_OBJECT",
+            "Description": "Invoice detail for given requisition"
+          },
+          "ToolCode": "PPREQINVOICESTOOL",
+          "Type": "BUS_OBJECT",
+          "Name": "PP_REQ_INVOICES_TOOL",
+          "Description": "Fetch Invoice detail from requisition",
+          "Family": "PRC",
+          "Product": "SSP",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.SSP",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        },
+        {
+          "Specification": {},
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "bodyTemplate": "",
+                  "description": "Get receipt details for all schedules of a purchase order",
+                  "id": 0,
+                  "name": "getall_requisitionLifecycleDetails-receipts",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Fetch requisition HeaderId",
+                      "id": 17,
+                      "isToken": true,
+                      "name": "RequisitionHeaderId"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Number that uniquely identifies the purchase order line.",
+                      "id": 18,
+                      "isToken": false,
+                      "name": "POLineNumber"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Number that uniquely identifies the purchase order schedule for the purchase order line.",
+                      "id": 20,
+                      "isToken": false,
+                      "name": "ScheduleNumber"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Line type of the purchase order schedule. Value can be Fixed Price or Quantity.",
+                      "id": 21,
+                      "isToken": false,
+                      "name": "LineType"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Number that uniquely identifies the receipt.",
+                      "id": 22,
+                      "isToken": false,
+                      "name": "Receipt"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Date on which the goods or services are received or delivered.",
+                      "id": 23,
+                      "isToken": false,
+                      "name": "ReceiptDate"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name the person who receives the goods.",
+                      "id": 24,
+                      "isToken": false,
+                      "name": "ReceivedBy"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Quantity received against the purchase order schedule.",
+                      "id": 25,
+                      "isToken": false,
+                      "name": "ReceivedQuantity"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Quantity delivered against the purchase order schedule.",
+                      "id": 26,
+                      "isToken": false,
+                      "name": "DeliveredQuantity"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Quantity returned against the purchase order schedule.",
+                      "id": 27,
+                      "isToken": false,
+                      "name": "ReturnedQuantity"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Amount for the services that are received against the purchase order schedule.",
+                      "id": 28,
+                      "isToken": false,
+                      "name": "AmountReceived"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Amount for the services that are delivered against the purchase order schedule.",
+                      "id": 29,
+                      "isToken": false,
+                      "name": "AmountDelivered"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Unit of measure for the item quantity.",
+                      "id": 30,
+                      "isToken": false,
+                      "name": "UOM"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Amount or quantity invoiced for the services or goods against the purchase order schedule.",
+                      "id": 31,
+                      "isToken": false,
+                      "name": "Invoiced"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the receipt.",
+                      "id": 11,
+                      "isToken": false,
+                      "name": "ReceiptHeaderId"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/requisitionLifecycleDetails/{RequisitionHeaderId}/child/receipts",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT",
+                  "useNativeAuthentication": true
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_SSP_PPREQRECEIPTBUS",
+            "Family": "PRC",
+            "Product": "SSP",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/requisitionLifecycleDetails/{RequisitionHeaderId}/child/receipts",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "PP_REQ_RECEIPT_BUSINESS_OBJECT",
+            "Name": "PP_REQ_RECEIPT_BUSINESS_OBJECT",
+            "Description": "Fetch requisition Receipt Information"
+          },
+          "ToolCode": "PPREQRECEIPTSTOOL",
+          "Type": "BUS_OBJECT",
+          "Name": "PP_REQ_RECEIPTS_TOOL",
+          "Description": "Fetch Requisition Receipt detail",
+          "Family": "PRC",
+          "Product": "SSP",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.SSP",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        },
+        {
+          "Specification": {},
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "bodyTemplate": "",
+                  "description": "Get summary attributes for all orders",
+                  "id": 1,
+                  "name": "getall_requisitionLifecycleDetails-orderSummaryAttributes",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Fetch Requisition Header Id",
+                      "id": 10,
+                      "isToken": true,
+                      "name": "RequisitionHeaderId"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Value of the goods and services delivered to the buying organization.",
+                      "id": 13,
+                      "isToken": false,
+                      "name": "DeliveredAmount"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Amount equivalent of the matched invoice lines based on the purchase price.",
+                      "id": 14,
+                      "isToken": false,
+                      "name": "InvoicedAmount"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Value that uniquely identifies the purchase order.",
+                      "id": 1,
+                      "isToken": false,
+                      "name": "POHeaderId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Number that uniquely identifies the purchase order in the sold-to legal entity.",
+                      "id": 2,
+                      "isToken": false,
+                      "name": "PurchaseOrder"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Supplier who fulfills the purchase order.",
+                      "id": 3,
+                      "isToken": false,
+                      "name": "Supplier"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Value of the order in the purchase order currency.",
+                      "id": 6,
+                      "isToken": false,
+                      "name": "OrderedAmount"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/requisitionLifecycleDetails/{RequisitionHeaderId}/child/orderSummaryAttributes",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT",
+                  "useNativeAuthentication": true
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_SSP_PPREQPOORDERSUM",
+            "Family": "PRC",
+            "Product": "SSP",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/requisitionLifecycleDetails/{RequisitionHeaderId}/child/orderSummaryAttributes",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "PP_REQ_PO_ORDER_SUMMARY_BUSINESS_OBJ",
+            "Name": "PP_REQ_PO_ORDER_SUMMARY_BUSINESS_OBJ",
+            "Description": "fetch Order summary detail"
+          },
+          "ToolCode": "PPREQPOORDERSUMMARYTOOL",
+          "Type": "BUS_OBJECT",
+          "Name": "PP_REQ_PO_ORDER_SUMMARY_TOOL",
+          "Description": "Fetch PO details",
+          "Family": "PRC",
+          "Product": "SSP",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.SSP",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        },
+        {
+          "Specification": {
+            "businessObjectMetadata": {
+              "functions": [
+                "getall_purchaseRequisitions-lines"
+              ]
+            },
+            "jsonSchemaName": "Tool.spec",
+            "jsonSchemaVersion": "1"
+          },
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "bodyTemplate": "",
+                  "description": "Get all",
+                  "id": 19,
+                  "name": "getall_purchaseRequisitions-lines",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Requisition Header ID",
+                      "id": 21,
+                      "isToken": true,
+                      "name": "RequisitionHeaderId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Abbreviation that uniquely identifies the item being purchased.",
+                      "id": 132,
+                      "isToken": false,
+                      "name": "Item"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Description of the goods or services being purchased.",
+                      "id": 130,
+                      "isToken": false,
+                      "name": "ItemDescription"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the purchasing category that's used for classifying the purchase being made by using this order line.",
+                      "id": 129,
+                      "isToken": false,
+                      "name": "CategoryName"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Total amount of the requested items in the currency of the buying company.",
+                      "id": 9,
+                      "isToken": false,
+                      "name": "Amount"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Person for whom goods or services are being ordered.",
+                      "id": 20,
+                      "isToken": false,
+                      "name": "Requester"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the buyer suggested for managing the purchase requisition line through its life cycle.",
+                      "id": 22,
+                      "isToken": false,
+                      "name": "SuggestedBuyer"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Physical address of the final location where the buying company should deliver the goods previously received from a supplier.",
+                      "id": 32,
+                      "isToken": false,
+                      "name": "DeliverToAddress"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Number that identifies the purchase order created to fulfill the requisition line.",
+                      "id": 39,
+                      "isToken": false,
+                      "name": "PurchaseOrder"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Business unit responsible for managing the procurement function.",
+                      "id": 44,
+                      "isToken": false,
+                      "name": "ProcurementBU"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Value that identifies the negotiation document associated with the requisition line.",
+                      "id": 51,
+                      "isToken": false,
+                      "name": "Negotiation"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Quantity of the goods being purchased.",
+                      "id": 134,
+                      "isToken": false,
+                      "name": "Quantity"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Price of the requested item in the currency of the buying company.",
+                      "id": 136,
+                      "isToken": false,
+                      "name": "UnitPrice"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Purchase requisition currency.",
+                      "id": 138,
+                      "isToken": false,
+                      "name": "Currency"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Unit of measure of the item quantity.",
+                      "id": 140,
+                      "isToken": false,
+                      "name": "UOM"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Price of the requested item in the currency of the supplier.",
+                      "id": 144,
+                      "isToken": false,
+                      "name": "Price"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Number that uniquely identifies the source agreement referenced by the purchase requisition line.",
+                      "id": 152,
+                      "isToken": false,
+                      "name": "SourceAgreement"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the supplier tasked with fulfillment of the ordered goods and services.",
+                      "id": 162,
+                      "isToken": false,
+                      "name": "Supplier"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the supplier location from where goods or services are purchased.",
+                      "id": 164,
+                      "isToken": false,
+                      "name": "SupplierSite"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Date when the buying company requested the ordered item or service to be delivered.",
+                      "id": 179,
+                      "isToken": false,
+                      "name": "RequestedDeliveryDate"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Account that the purchase from a requisition is charged to.",
+                      "id": 303,
+                      "isToken": false,
+                      "name": "distributions.ChargeAccount"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseRequisitions/{RequisitionHeaderId}/child/lines",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT",
+                  "useNativeAuthentication": true
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_SSP_PPREQLINESDETAI",
+            "Family": "PRC",
+            "Product": "SSP",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseRequisitions/{RequisitionHeaderId}/child/lines",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "PP_REQ_LINES_DETAIL_BUSINESS_OBJECT",
+            "Name": "PP_REQ_LINES_DETAIL_BUSINESS_OBJECT",
+            "Description": "Fetch requisition Line details"
+          },
+          "ToolCode": "PPREQLINESDETAITOOL",
+          "Type": "BUS_OBJECT",
+          "Name": "PP_REQ_LINES_DETAI_TOOL",
+          "Description": "Fetch Requisition line details",
+          "Family": "PRC",
+          "Product": "SSP",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.SSP",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        },
+        {
+          "Specification": {
+            "jsonSchemaName": "Tool.spec",
+            "jsonSchemaVersion": "1"
+          },
+          "DeepLinkTool": {
+            "DeepLinkProperties": {
+              "description": "Link to Invoice",
+              "fixedQuery": "/fscmUI/faces/deeplink?objType=AP_VIEWINVOICE&action=VIEW&objKey=InvoiceId={InvoiceId}",
+              "isSeeded": false,
+              "jsonSchemaName": "DeepLink.deepLinkProperties",
+              "jsonSchemaVersion": 1,
+              "name": "oraFinPayablesFctvenfingetapinvlinkdl",
+              "operationType": "GET",
+              "parameterDefinitions": [
+                {
+                  "dataType": "string",
+                  "description": "Invoice ID",
+                  "name": "InvoiceId",
+                  "queryable": "true",
+                  "sampleValue": "123"
+                }
+              ],
+              "resourceType": "ADF_BC_DEEPLINK",
+              "sampleQueries": [
+                {
+                  "query": {
+                    "InvoiceId": "123"
+                  },
+                  "description": "Link to Invoice"
+                }
+              ],
+              "type": "DEEPLINK"
+            },
+            "DeepLinkCode": "ORA_FIN_PAYABLES_FCTVENFINGETAPINVLINKDL",
+            "UsageType": "VbAppUi",
+            "DestinationURL": "/fscmUI/faces/deeplink?objType=AP_VIEWINVOICE&action=VIEW&objKey=InvoiceId={InvoiceId}",
+            "Family": "FIN",
+            "Product": "PAYABLES",
+            "Name": "FCT VEN FIN GET AP INV LINK DL",
+            "Description": "Link to Invoice",
+            "Message": "Click {deepLink} for details."
+          },
+          "ToolCode": "FCT_VEN_FIN_GET_AP_INV_LINK_TL",
+          "Type": "DEEPLINK",
+          "Name": "FCT VEN FIN GET AP INV LINK TL",
+          "Description": "Get Link to Invoice",
+          "Family": "FIN",
+          "Product": "PAYABLES",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "FIN.PAYABLES",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"\\\"\\\\\\\"null\\\\\\\"\\\"\""
+        },
+        {
+          "Specification": {
+            "jsonSchemaName": "Tool.spec",
+            "jsonSchemaVersion": "1"
+          },
+          "DeepLinkTool": {
+            "DeepLinkProperties": {
+              "description": "Link to Purchase Orders",
+              "fixedQuery": "/fscmUI/faces/deeplink?objType=PURCHASE_ORDER_LOBUSER&objKey=poHeaderId={poHeaderId}",
+              "isSeeded": false,
+              "jsonSchemaName": "DeepLink.deepLinkProperties",
+              "jsonSchemaVersion": 1,
+              "name": "oraPrcPurchasingFctvenprcgetpolinkdl",
+              "operationType": "GET",
+              "parameterDefinitions": [
+                {
+                  "dataType": "integer",
+                  "description": "PO Header ID",
+                  "name": "poHeaderId",
+                  "queryable": "true",
+                  "sampleValue": "1234"
+                }
+              ],
+              "resourceType": "ADF_BC_DEEPLINK",
+              "sampleQueries": [
+                {
+                  "query": {
+                    "poHeaderId": "1234"
+                  },
+                  "description": "Link to Purchase Orders"
+                }
+              ],
+              "type": "DEEPLINK"
+            },
+            "DeepLinkCode": "ORA_PRC_PURCHASING_FCTVENPRCGETPOLINKDL",
+            "UsageType": "VbAppUi",
+            "DestinationURL": "/fscmUI/faces/deeplink?objType=PURCHASE_ORDER_LOBUSER&objKey=poHeaderId={poHeaderId}",
+            "Family": "PRC",
+            "Product": "PURCHASING",
+            "Name": "FCT VEN PRC GET PO LINK DL",
+            "Description": "Link to Purchase Orders",
+            "Message": "Click {deepLink} for details."
+          },
+          "ToolCode": "FCT_VEN_FIN_GET_PO_LINK_TL",
+          "Type": "DEEPLINK",
+          "Name": "FCT VEN FIN GET PO LINK TL",
+          "Description": "Get Link to Purchase Order",
+          "Family": "PRC",
+          "Product": "PURCHASING",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.PURCHASING",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"\\\"\\\\\\\"null\\\\\\\"\\\"\""
+        },
+        {
+          "Specification": {
+            "jsonSchemaName": "Tool.spec",
+            "jsonSchemaVersion": "1"
+          },
+          "DeepLinkTool": {
+            "DeepLinkProperties": {
+              "description": "Get Link to PR",
+              "fixedQuery": "/fscmUI/redwood/procurement/requisitions/tabbar/shopping/requisitiondetails?requisitionHeaderId={RequisitionHeaderId}",
+              "isSeeded": false,
+              "jsonSchemaName": "DeepLink.deepLinkProperties",
+              "jsonSchemaVersion": 1,
+              "name": "oraPrcSspFctvenprcgetprlinkdl",
+              "operationType": "GET",
+              "parameterDefinitions": [
+                {
+                  "dataType": "string",
+                  "description": "Requisition Header ID",
+                  "name": "RequisitionHeaderId",
+                  "queryable": "true",
+                  "sampleValue": "1234"
+                }
+              ],
+              "resourceType": "ADF_BC_DEEPLINK",
+              "sampleQueries": [
+                {
+                  "query": {
+                    "RequisitionHeaderId": "1234"
+                  },
+                  "description": "Get Link to PR"
+                }
+              ],
+              "type": "DEEPLINK"
+            },
+            "DeepLinkCode": "ORA_PRC_SSP_FCTVENPRCGETPRLINKDL",
+            "UsageType": "VbAppUi",
+            "DestinationURL": "/fscmUI/redwood/procurement/requisitions/tabbar/shopping/requisitiondetails?requisitionHeaderId={RequisitionHeaderId}",
+            "Family": "PRC",
+            "Product": "SSP",
+            "Name": "FCT VEN PRC GET PR LINK DL",
+            "Description": "Get Link to PR",
+            "Message": "Click {deepLink} for details."
+          },
+          "ToolCode": "FCT_VEN_PRC_GET_PR_LINK_TL",
+          "Type": "DEEPLINK",
+          "Name": "FCT VEN PRC GET PR LINK TL",
+          "Description": "Get Link to PR",
+          "Family": "PRC",
+          "Product": "SSP",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.SSP",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"\\\"\\\\\\\"null\\\\\\\"\\\"\""
+        },
+        {
+          "Specification": {
+            "businessObjectMetadata": {
+              "functions": [
+                "getall_payablesPayments"
+              ]
+            },
+            "ragDocumentMetadata": {
+              "authorization": {},
+              "content": {},
+              "contentArray": []
+            },
+            "jsonSchemaName": "Tool.spec",
+            "jsonSchemaVersion": "1"
+          },
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "bodyTemplate": "",
+                  "description": "Get all",
+                  "id": 29,
+                  "isNew": true,
+                  "name": "getall_payablesPayments",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Invoice Number",
+                      "id": 71,
+                      "isToken": true,
+                      "name": "InvoiceNumber"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Number",
+                      "id": 72,
+                      "isToken": false,
+                      "name": "relatedInvoices.InvoiceNumber"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Related Invoice CheckId",
+                      "id": 73,
+                      "isToken": false,
+                      "name": "relatedInvoices.CheckId"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Invoice Number",
+                      "id": 74,
+                      "isToken": false,
+                      "name": "relatedInvoices.InvoiceId"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "relatedInvoices.InvoicePaymentId",
+                      "id": 75,
+                      "isToken": false,
+                      "name": "relatedInvoices.InvoicePaymentId"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "CheckId",
+                      "id": 76,
+                      "isToken": false,
+                      "name": "CheckId"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Payment ID",
+                      "id": 77,
+                      "isToken": false,
+                      "name": "PaymentId"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "PaymentAmount",
+                      "id": 78,
+                      "isToken": false,
+                      "name": "PaymentAmount"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Payment Number",
+                      "id": 79,
+                      "isToken": false,
+                      "name": "PaymentNumber"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Payment Date",
+                      "id": 80,
+                      "isToken": false,
+                      "name": "PaymentDate"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Amount",
+                      "id": 81,
+                      "isToken": false,
+                      "name": "relatedInvoices.InvoiceAmount"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Document Number",
+                      "id": 82,
+                      "isToken": false,
+                      "name": "PaperDocumentNumber"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Payment Reference",
+                      "id": 83,
+                      "isToken": false,
+                      "name": "PaymentReference"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/payablesPayments?q=relatedInvoices.InvoiceNumber='{InvoiceNumber}'&expand=relatedInvoices&onlyData=true&fields=CheckId,PaymentNumber,PaymentDate,PaymentAmount,PaymentStatus,AccountingStatus,relatedInvoices",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT",
+                  "useNativeAuthentication": true
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_SSP_PPAPPAYMENTDETAILPP",
+            "Family": "PRC",
+            "Product": "SSP",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/payablesPayments",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "PP_AP_PAYMENT_DETAIL_PP",
+            "Name": "PP_AP_PAYMENT_DETAIL_PP",
+            "Description": "Payment detail"
+          },
+          "ToolCode": "PPAPPAYMENTDETAILPPTL",
+          "Type": "BUS_OBJECT",
+          "Name": "PP_AP_PAYMENT_DETAIL_PP_TL",
+          "Description": "Tool that fetch Payment details",
+          "Family": "PRC",
+          "Product": "SSP",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.SSP",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        },
+        {
+          "Specification": {
+            "jsonSchemaName": "Tool.spec",
+            "jsonSchemaVersion": "1"
+          },
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "bodyTemplate": "",
+                  "description": "Get list of invoices by Terms date",
+                  "id": 115,
+                  "isNew": true,
+                  "name": "getall_invoices_bytermsdate",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Supplier",
+                      "id": 139,
+                      "isToken": true,
+                      "name": "pSupplier1"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Status",
+                      "id": 140,
+                      "isToken": true,
+                      "name": "pPaidStatus"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Start Date",
+                      "id": 141,
+                      "isToken": true,
+                      "name": "pStartdate"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "End Date",
+                      "id": 142,
+                      "isToken": true,
+                      "name": "pEnddate"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/invoices?q=Supplier={pSupplier1} and PaidStatus={pPaidStatus} and TermsDate>={pStartdate} and TermsDate<={pEnddate}&onlyData=true&limit=50",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [
+                    {
+                      "query": {
+                        "pSupplier1": "'SOSNICK COBBE SPORTS INC DBA APEX BASEBALL'",
+                        "pPaidStatus": "'Unpaid'",
+                        "pStartdate": "'2025-12-01'",
+                        "pEnddate": "'2025-12-31'"
+                      },
+                      "description": "Show me all unpaid invoices for NFL PLAYERS due in DEC 2025",
+                      "id": 143,
+                      "stringValue": "{\"pSupplier1\":\"'SOSNICK COBBE SPORTS INC DBA APEX BASEBALL'\",\n\"pPaidStatus\":\"'Unpaid'\",\n\"pStartdate\":\"'2025-12-01'\",\n\"pEnddate\": \"'2025-12-31'\"}"
+                    }
+                  ],
+                  "type": "BUS_OBJECT"
+                },
+                {
+                  "bodyTemplate": "",
+                  "description": "Get all",
+                  "id": 109,
+                  "isNew": true,
+                  "name": "getall_invoices-availablePrepayments",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "The value of this parameter could be a hash of the key that is used to uniquely identify the resource item. The client should not generate the hash key value.  Instead, the client should query on the collection resource with a filter to navigate to a specific resource item. For example: products?q=InventoryItemId=<value1>",
+                      "id": 18,
+                      "isToken": true,
+                      "name": "invoices_Id"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/invoices/{invoices_Id}/child/availablePrepayments",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT"
+                },
+                {
+                  "bodyTemplate": "",
+                  "description": "Get Invoice detail",
+                  "id": 110,
+                  "isNew": true,
+                  "name": "getall_invoices_bynumber",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Invoice Number",
+                      "id": 10,
+                      "isToken": true,
+                      "name": "pInvoiceNumbers"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/invoices?q=InvoiceNumber IN ({pInvoiceNumbers})&onlyData=true",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [
+                    {
+                      "query": {
+                        "pInvoiceNumbers": "'201157'"
+                      },
+                      "description": "Show me status of invoice 201157",
+                      "id": 11,
+                      "stringValue": "{\n    \"pInvoiceNumbers\": \"'201157'\"\n}"
+                    }
+                  ],
+                  "type": "BUS_OBJECT"
+                },
+                {
+                  "bodyTemplate": "",
+                  "description": "Get all",
+                  "id": 111,
+                  "isNew": true,
+                  "name": "getall_invoices-invoiceInstallments",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "The value of this parameter could be a hash of the key that is used to uniquely identify the resource item. The client should not generate the hash key value.  Instead, the client should query on the collection resource with a filter to navigate to a specific resource item. For example: products?q=InventoryItemId=<value1>",
+                      "id": 4,
+                      "isToken": true,
+                      "name": "invoices_Id"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/invoices/{invoices_Id}/child/invoiceInstallments",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT"
+                },
+                {
+                  "bodyTemplate": "",
+                  "description": "Get List of Unpaid Invoices",
+                  "id": 112,
+                  "isNew": true,
+                  "name": "getall_byUnpaidInvoices",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Supplier",
+                      "id": 20,
+                      "isToken": true,
+                      "name": "pSupplier1"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Status",
+                      "id": 21,
+                      "isToken": true,
+                      "name": "pPaidStatus"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/invoices?q=Supplier={pSupplier1} and PaidStatus={pPaidStatus}",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [
+                    {
+                      "query": {
+                        "pSupplier1": "'SOSNICK COBBE SPORTS INC DBA APEX BASEBALL'",
+                        "pPaidStatus": "'Unpaid'"
+                      },
+                      "description": "unpaid overdue invoices for SOSNICK COBBE SPORTS INC DBA APEX BASEBALL",
+                      "id": 19,
+                      "stringValue": "{\"pSupplier1\":\"'SOSNICK COBBE SPORTS INC DBA APEX BASEBALL'\",\"pPaidStatus\":\"'Unpaid'\"}"
+                    }
+                  ],
+                  "type": "BUS_OBJECT"
+                },
+                {
+                  "bodyTemplate": "",
+                  "description": "List Invoices by Supplier",
+                  "id": 113,
+                  "isNew": true,
+                  "name": "getall_invoicebysupplier",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Supplier",
+                      "id": 5,
+                      "isToken": true,
+                      "name": "pSupplier"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/invoices?q=Supplier={pSupplier}&onlyData=true",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [
+                    {
+                      "query": {
+                        "pSupplier": "'SOSNICK COBBE SPORTS INC DBA APEX BASEBALL'"
+                      },
+                      "description": "List invoices for SOSNICK COBBE SPORTS INC DBA APEX BASEBALL",
+                      "id": 3,
+                      "stringValue": "{\n     \"pSupplier\": \"'SOSNICK COBBE SPORTS INC DBA APEX BASEBALL'\"\n }"
+                    }
+                  ],
+                  "type": "BUS_OBJECT"
+                },
+                {
+                  "bodyTemplate": "",
+                  "description": "Get all",
+                  "id": 114,
+                  "isNew": true,
+                  "name": "getall_invoices",
+                  "operationType": "GET",
+                  "parameterDefinitions": [],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/invoices",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT"
+                }
+              ]
+            },
+            "ObjectCode": "ORA_FIN_PAYABLES_FCTVENFINGETAPINVOICEBO",
+            "Family": "FIN",
+            "Product": "PAYABLES",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/invoices",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "FCT VEN FIN GET AP INVOICE BO",
+            "Name": "FCT VEN FIN GET AP INVOICE BO",
+            "Description": "Get AP Invoices Details"
+          },
+          "ToolCode": "FCT_VEN_FIN_GET_AP_INVOICE_TL",
+          "Type": "BUS_OBJECT",
+          "Name": "FCT VEN FIN GET AP INVOICE TL",
+          "Description": "Get AP invoices Details",
+          "Family": "FIN",
+          "Product": "PAYABLES",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "FIN.PAYABLES",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"\\\"\\\\\\\"null\\\\\\\"\\\"\""
+        },
+        {
+          "Specification": {
+            "businessObjectMetadata": {
+              "functions": []
+            },
+            "ragDocumentMetadata": {
+              "authorization": {},
+              "content": {},
+              "contentArray": []
+            },
+            "jsonSchemaName": "Tool.spec",
+            "jsonSchemaVersion": "1"
+          },
+          "DeepLinkTool": {
+            "DeepLinkProperties": {
+              "description": "Link to Payment",
+              "fixedQuery": "/fscmUI/faces/deeplink?objType=AP_VIEWPAYMENT&action=VIEW&objKey=CheckId={CheckId}",
+              "isSeeded": false,
+              "jsonSchemaName": "DeepLink.deepLinkProperties",
+              "jsonSchemaVersion": 1,
+              "name": "oraFinPaymentsFctvenfingetappmtlinkdl",
+              "operationType": "GET",
+              "parameterDefinitions": [
+                {
+                  "dataType": "string",
+                  "description": "Check id",
+                  "name": "CheckId",
+                  "queryable": "true",
+                  "sampleValue": "123"
+                }
+              ],
+              "resourceType": "ADF_BC_DEEPLINK",
+              "sampleQueries": [
+                {
+                  "query": {
+                    "CheckId": "123"
+                  },
+                  "description": "Link to Payment"
+                }
+              ],
+              "type": "DEEPLINK"
+            },
+            "DeepLinkCode": "ORA_FIN_PAYMENTS_FCTVENFINGETAPPMTLINKDL",
+            "UsageType": "VbAppUi",
+            "DestinationURL": "/fscmUI/faces/deeplink?objType=AP_VIEWPAYMENT&action=VIEW&objKey=CheckId={CheckId}",
+            "Family": "FIN",
+            "Product": "PAYMENTS",
+            "Name": "FCT VEN FIN GET AP PMT LINK DL",
+            "Description": "Link to Payment",
+            "Message": "Click {deepLink} for details."
+          },
+          "ToolCode": "FCT_VEN_FIN_GET_AP_PMT_LINK_TL",
+          "Type": "DEEPLINK",
+          "Name": "FCT VEN FIN GET AP PMT LINK TL",
+          "Description": "Get Link to Payment",
+          "Family": "FIN",
+          "Product": "PAYMENTS",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "FIN.PAYMENTS",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        },
+        {
+          "Specification": {
+            "jsonSchemaName": "Tool.spec",
+            "jsonSchemaVersion": "1"
+          },
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "bodyTemplate": "",
+                  "description": "Get Purchase orders by Status",
+                  "id": 20,
+                  "isNew": true,
+                  "name": "getall_purchaseorders_bystatus",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Status",
+                      "id": 29,
+                      "isToken": true,
+                      "name": "pStatus"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Supplier",
+                      "id": 30,
+                      "isToken": true,
+                      "name": "pSupplier"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseOrders?q=Status={pStatus} and Supplier={pSupplier}&onlyData=true",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [
+                    {
+                      "query": {
+                        "pStatus": "'Open'",
+                        "pSupplier": "'GREY FLANNEL AUCTIONS INC'"
+                      },
+                      "description": "share all open purchase order of Supplier GREY FLANNEL AUCTIONS INC",
+                      "id": 26,
+                      "stringValue": "{\"pStatus\":\"'Open'\",\"pSupplier\":\"'GREY FLANNEL AUCTIONS INC'\"}"
+                    }
+                  ],
+                  "type": "BUS_OBJECT"
+                },
+                {
+                  "bodyTemplate": "",
+                  "description": "Get Purchase order details",
+                  "id": 21,
+                  "isNew": true,
+                  "name": "getall_purchaseOrders_byOrder",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Purchase Order Number",
+                      "id": 8,
+                      "isToken": true,
+                      "name": "pOrderNumber"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseOrders?q=OrderNumber={pOrderNumber}",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [
+                    {
+                      "query": {
+                        "pOrderNumber": "'USTOPPSPO101000081'"
+                      },
+                      "description": "Show status of PO USTOPPSPO101000081",
+                      "id": 9,
+                      "stringValue": "{\n \"pOrderNumber\": \"'USTOPPSPO101000081'\"\n  }"
+                    }
+                  ],
+                  "type": "BUS_OBJECT"
+                },
+                {
+                  "bodyTemplate": "",
+                  "description": "Get Purchase orders by Supplier",
+                  "id": 22,
+                  "isNew": true,
+                  "name": "getall_purchase_bysupplier",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Supplier",
+                      "id": 3,
+                      "isToken": true,
+                      "name": "pSupplier"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseOrders?q=Supplier={pSupplier}",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [
+                    {
+                      "query": {
+                        "pSupplier": "'LOVE LARSON'"
+                      },
+                      "description": "Show a list of Purchase Orders for the supplier LOVE LARSON",
+                      "id": 4,
+                      "stringValue": "{\n \"pSupplier\": \"'LOVE LARSON'\"\n }"
+                    }
+                  ],
+                  "type": "BUS_OBJECT"
+                },
+                {
+                  "bodyTemplate": "",
+                  "description": "Get all purchase orders",
+                  "id": 23,
+                  "isNew": true,
+                  "name": "getall_purchaseOrders",
+                  "operationType": "GET",
+                  "parameterDefinitions": [],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseOrders",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT"
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_PURCHASING_FCTVENPRCGETPURPOBO",
+            "Family": "PRC",
+            "Product": "PURCHASING",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseOrders",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "FCT VEN PRC GET PUR PO BO",
+            "Name": "FCT VEN PRC GET PUR PO BO",
+            "Description": "Get Purchase Order details"
+          },
+          "ToolCode": "FCT_VEN_PRC_GET_PUR_PO_TL",
+          "Type": "BUS_OBJECT",
+          "Name": "FCT VEN PRC GET PUR PO TL",
+          "Description": "Get Purchase Order Details",
+          "Family": "PRC",
+          "Product": "PURCHASING",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.PURCHASING",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"\\\"\\\\\\\"null\\\\\\\"\\\"\""
+        },
+        {
+          "Specification": {
+            "businessObjectMetadata": {
+              "functions": [
+                "get_purchaseRequisitionsByRequisition",
+                "get_purchaseRequisitionsByPreparer",
+                "get_purchaseRequisitionsByHeaderId"
+              ]
+            },
+            "ragDocumentMetadata": {
+              "authorization": {},
+              "content": {},
+              "contentArray": []
+            },
+            "jsonSchemaName": "Tool.spec",
+            "jsonSchemaVersion": "1"
+          },
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "bodyTemplate": "",
+                  "description": "Search for Purchase Requisitions by Requisition Number",
+                  "id": 37,
+                  "isNew": false,
+                  "name": "get_purchaseRequisitionsByRequisition",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Requisition Number",
+                      "id": 50,
+                      "isToken": true,
+                      "name": "requisitionNumber"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Number that identifies the requisition. It's used to identify the requisition by end users.",
+                      "id": 51,
+                      "isToken": false,
+                      "name": "Requisition"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the requisition.",
+                      "id": 52,
+                      "isToken": false,
+                      "name": "RequisitionHeaderId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Reason for creating the requisition.",
+                      "id": 53,
+                      "isToken": false,
+                      "name": "Justification"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Description of the requisition.",
+                      "id": 54,
+                      "isToken": false,
+                      "name": "Description"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the purchase order.",
+                      "id": 57,
+                      "isToken": false,
+                      "name": "lines.POHeaderId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Number that identifies the purchase order created to fulfill the requisition line.",
+                      "id": 58,
+                      "isToken": false,
+                      "name": "lines.PurchaseOrder"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Number that uniquely identifies the line associated with a purchase requisition.",
+                      "id": 229,
+                      "isToken": false,
+                      "name": "lines.LineNumber"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Unit of measure of the item quantity.",
+                      "id": 246,
+                      "isToken": false,
+                      "name": "lines.UOM"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the requisition header.",
+                      "id": 106,
+                      "isToken": false,
+                      "name": "lines.RequisitionHeaderId"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Total amount of the requested items in the currency of the buying company.",
+                      "id": 115,
+                      "isToken": false,
+                      "name": "lines.Amount"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseRequisitions?q=Requisition='{requisitionNumber}'&expand=all&fields=RequisitionHeaderId,Requisition,Preparer,DocumentStatus,LifecycleStatus,RejectedByDisplayName,RequisitioningBU,Description,Justification,SubmissionDate;lines:LineType,LineStatusDisplayValue,Amount,RequesterDisplayName,AssignedBuyerDisplayName,PurchaseOrder,ProcurementBU,TransferOrder,ActionRequired,LineNumber,CategoryName,ItemDescription,CurrencyCode,CurrencyAmount,Supplier;&onlyData=true",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [
+                    {
+                      "query": {
+                        "requisitionNumber": 123
+                      },
+                      "description": "Get purchase requisition details with RequisitionNumber 123",
+                      "id": 49,
+                      "stringValue": "{\"requisitionNumber\":123}"
+                    }
+                  ],
+                  "type": "BUS_OBJECT",
+                  "useNativeAuthentication": true
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_SSP_FETCHPURCHASEREQUISITIONSBO",
+            "Family": "PRC",
+            "Product": "SSP",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseRequisitions",
+            "RestResourceIdentifier": "-1",
+            "RestSupportedOperations": "{}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "Fetch Purchase Requisitions BO",
+            "Name": "Fetch Purchase Requisitions BO",
+            "Description": "This business object returns details on requisitions."
+          },
+          "ToolCode": "FETCH_PURCHASE_REQUISITION_TOOL",
+          "Type": "BUS_OBJECT",
+          "Name": "Fetch Purchase Requisition Tool",
+          "Description": "This tool will fetch the Purchase requisition either from Requisition Number or Requisition Header ID",
+          "Family": "PRC",
+          "Product": "SSP",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.SSP",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        },
+        {
+          "Specification": {
+            "businessObjectMetadata": {
+              "functions": []
+            },
+            "ragDocumentMetadata": {
+              "authorization": {},
+              "content": {},
+              "contentArray": []
+            },
+            "jsonSchemaName": "Tool.spec",
+            "jsonSchemaVersion": "1"
+          },
+          "DeepLinkTool": {
+            "DeepLinkProperties": {
+              "description": "Link to Receipt",
+              "fixedQuery": "/fscmUI/faces/deeplink?objType=RCV_VIEW_RECEIPT&action=VIEW&objKey=ReceiptHeaderId",
+              "isSeeded": false,
+              "jsonSchemaName": "DeepLink.deepLinkProperties",
+              "jsonSchemaVersion": 1,
+              "name": "oraPrcSspFctvenfingetreceiptlinkdl",
+              "operationType": "GET",
+              "parameterDefinitions": [
+                {
+                  "dataType": "string",
+                  "description": "Receipt Header ID",
+                  "name": "receiptHeaderId",
+                  "queryable": "true",
+                  "sampleValue": "456543"
+                }
+              ],
+              "resourceType": "ADF_BC_DEEPLINK",
+              "sampleQueries": [
+                {
+                  "query": {
+                    "receiptHeaderId": "456543"
+                  },
+                  "description": "Link to Receipt"
+                }
+              ],
+              "type": "DEEPLINK"
+            },
+            "DeepLinkCode": "ORA_PRC_SSP_FCTVENFINGETRECEIPTLINKTL",
+            "UsageType": "VbAppUi",
+            "DestinationURL": "/fscmUI/faces/deeplink?objType=RCV_VIEW_RECEIPT&action=VIEW&objKey=ReceiptHeaderId",
+            "Family": "PRC",
+            "Product": "SSP",
+            "Name": "FCT VEN FIN GET RECEIPT LINK DL",
+            "Description": "Link to Receipt",
+            "Message": "Click {deepLink} for details."
+          },
+          "ToolCode": "FCT_VEN_FIN_GET_RECEIPT_LINK_TL",
+          "Type": "DEEPLINK",
+          "Name": "FCT VEN FIN GET RECEIPT LINK TL",
+          "Description": "Link to PO receipt",
+          "Family": "PRC",
+          "Product": "SSP",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.SSP",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        }
+      ],
+      "topics": []
+    }
+  ],
+  "agentMappings": [
+    {
+      "EdgeOrder": 0,
+      "AgentCode": "PURCHASING_LIFE_CYCLE_PHASE_AGENT",
+      "AgentTargetCode": "PURCHASING_LIFE_CYCLE_PHASE_AGENT"
+    }
+  ],
+  "partnerMetadata": {
+    "Description": "",
+    "Name": ""
+  }
+}

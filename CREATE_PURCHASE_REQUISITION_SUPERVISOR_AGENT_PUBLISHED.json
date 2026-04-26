@@ -1,0 +1,2130 @@
+{
+  "Specification": {
+    "dataPipeline": {
+      "pipelineNodes": [
+        {
+          "metadata": {
+            "description": "Start of data pipeline",
+            "name": "Start"
+          },
+          "outcomes": {
+            "success": "end"
+          },
+          "code": "START",
+          "id": "start",
+          "inputs": [],
+          "type": "START"
+        },
+        {
+          "metadata": {
+            "description": "End of data pipeline",
+            "name": "End"
+          },
+          "outcomes": {},
+          "code": "END",
+          "id": "end",
+          "inputs": [],
+          "type": "END"
+        }
+      ],
+      "rootNode": "start",
+      "variables": [],
+      "errorHandlers": [
+        {
+          "type": "EMAIL",
+          "inputs": [
+            {
+              "name": "toList",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "ccList",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "subject",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "body",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        }
+      ]
+    },
+    "jsonSchemaName": "Workflow.spec",
+    "jsonSchemaVersion": "1",
+    "inputs": [],
+    "outputSpecification": " ",
+    "agentsValueMappings": [
+      {
+        "agentCode": "CREATE_PURCHASE_REQUISITION_SUPERVISOR_AGENT",
+        "inputs": []
+      }
+    ],
+    "humanApprovalFlag": false,
+    "triggers": [
+      {
+        "type": "REST",
+        "inputs": []
+      }
+    ],
+    "deletedTriggerTypes": [],
+    "chatExpTPFileUploadEnabledFlag": false,
+    "chatExpThirdPartyDetails": []
+  },
+  "WorkflowCode": "CREATE_PURCHASE_REQUISITION_SUPERVISOR_AGENT",
+  "Name": "Create Purchase Requisition Supervisor Agent",
+  "Description": "You are supervisor Agent who Manage Purchase Requisition Preference Agent and Create Purchase Requisition Agent",
+  "Family": "PRC",
+  "Product": "SSP",
+  "HiddenFlag": false,
+  "UseCaseId": "NA",
+  "SourceWorkflowId": null,
+  "AccessModifier": "public",
+  "StartQuestionOne": null,
+  "StartQuestionTwo": null,
+  "StartQuestionThree": null,
+  "FollowUpPromptEnabledFlag": false,
+  "FollowUpPrompt": "Based on the following conversion: $param.system_context.chat_history generate $param.system_context.number_of_follow_up_questions\nfollow up questions only while strictly adhering to the JSON Schema format mentioned below. Remove the ```json markdown from the output.\nHere is the JSON Schema format the output should adhere to:\n[{\"question\": \"<put first question generated here>\"}, {\"question\": \"<put second question generated here>\"}, {\"question\": \"<put third question generated here>\"}",
+  "Architecture": "group",
+  "MaximumInteractions": null,
+  "StartAgentId": null,
+  "agents": [
+    {
+      "Specification": {
+        "jsonSchemaName": "Agent.spec",
+        "jsonSchemaVersion": "1",
+        "agentRole": "",
+        "customFlag": true,
+        "inputs": [
+          {
+            "id": "1754635756168",
+            "name": "RequisitionHeaderId",
+            "type": "integer",
+            "value": "12345",
+            "description": "Requisition Header Id"
+          }
+        ],
+        "outputSpecification": "{\n    \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n    \"type\": \"object\",\n    \"properties\": {\n        \"deeplink\": {\n            \"type\": \"string\"\n        }\n    }\n}",
+        "summarizationMode": "Default",
+        "summarizationPrompt": "Based on the information through the chat history and/or tool call responses, construct a clear, professional, and user-friendly answer to address the user's original query.\nconstruct an answer that addresses the user's original query.\nYour answer should be directed towards the user and should be friendly, professional,\nand concise. If you are not able to answer the user's question based on the tool calls or through the chat history,\nyou should let them know that you do not have access to that information.\n\n--ANSWER REQUIREMENTS--\nYour answer should be based only on the information available to you in the tool calling chat\nhistory. You should never invent or make up answers. If the question requires you to synthesize\nanswers across several tool responses, you should do that. Note that some information may need\nto be summarized from across multiple places in a given object. Use your inference and semantic\nknowledge to derive the answer from the data without inventing anything.\n\n--ADDITIONAL REQUIREMENTS--\n* Do not mention tool calls, chat history, underlying operations, or system processes.\n* Keep the response natural and conversational without unnecessary preambles.\n* Provide a direct and engaging response without phrases like \"Based on tool calls\" or similar references.\n* Do not append any characters or trailing Periods (.) at the end of valid URLs.\n* If link is generated by DeepLink tool do not remove from response."
+      },
+      "AgentCode": "ORA_GENERATE_REQUISITION_DEEP_LINK",
+      "Name": "Generate Requisition Deep Link",
+      "Description": "This agent creates a deep link that takes users directly to a corresponding requisition.",
+      "Family": "PRC",
+      "Product": "SSP",
+      "ModuleId": "61ECAF4AAC24E990E040449821C61C97",
+      "Namespace": "PRC.SSP",
+      "SeededFlag": true,
+      "PromptCode": null,
+      "Version": 1,
+      "MaximumInteractions": 10,
+      "AgentType": "WORKER",
+      "Prompt": "You are an agent used to generate a deep link for requisition details by taking input parameter RequisitionHeaderId.\n\nGiven an input of RequisitionHeaderId, construct a deep link using the Purchase Requisition Details Link tool. The Requisition Header ID will be the input to you that is {{$context.$agents.$self.$input}}\n\nOnce the deep link is ready, show the deep link in the output.",
+      "ModelConfigId": null,
+      "ReusableFlag": true,
+      "tools": [
+        {
+          "Specification": {},
+          "DeepLinkTool": {
+            "DeepLinkProperties": {
+              "description": "Deep link that enables employees to view the full details of a requisition.",
+              "fixedQuery": "/fscmUI/redwood/procurement/requisitions/tabbar/shopping/requisitiondetails?requisitionHeaderId={RequisitionHeaderId}",
+              "isSeeded": true,
+              "jsonSchemaName": "DeepLink.deepLinkProperties",
+              "jsonSchemaVersion": 1,
+              "name": "oraPrcSspPurchaserequisitiondetails",
+              "operationType": "GET",
+              "parameterDefinitions": [
+                {
+                  "dataType": "integer",
+                  "description": "Purchase Requisition Header Id",
+                  "name": "RequisitionHeaderId",
+                  "queryable": "true",
+                  "sampleValue": 300100636005237
+                }
+              ],
+              "resourceType": "ADF_BC_DEEPLINK",
+              "sampleQueries": [
+                {
+                  "query": {
+                    "RequisitionHeaderId": 300100636005237
+                  },
+                  "description": "Deep link that enables employees to view the full details of a requisition."
+                }
+              ],
+              "type": "DEEPLINK"
+            },
+            "DeepLinkCode": "ORA_PRC_SSP_PURCHASEREQUISITIONDEEPLINK",
+            "UsageType": "VbAppUi",
+            "DestinationURL": "/fscmUI/redwood/procurement/requisitions/tabbar/shopping/requisitiondetails?requisitionHeaderId={RequisitionHeaderId}",
+            "Family": "PRC",
+            "Product": "SSP",
+            "Name": "Deep link that enables employees to view the full details of a requisition.",
+            "Description": "Purchase Requisition Details",
+            "Message": "Click {deepLink} for details."
+          },
+          "ToolCode": "ORA_VIEW_PURCHASE_REQUISITION_DETAILS",
+          "Type": "DEEPLINK",
+          "Name": "View Purchase Requisition Details",
+          "Description": "This deep link tool enables the employee to view the purchase requisition details.",
+          "Family": "PRC",
+          "Product": "SSP",
+          "SeededFlag": true,
+          "HiddenFlag": true,
+          "ModuleId": "61ECAF4AAC24E990E040449821C61C97",
+          "Namespace": "PRC.SSP",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": null
+        }
+      ],
+      "topics": []
+    },
+    {
+      "Specification": {
+        "jsonSchemaName": "Agent.spec",
+        "jsonSchemaVersion": "1",
+        "agentRole": "Agent that give user detail and requisition preference",
+        "customFlag": true,
+        "inputs": [],
+        "outputSpecification": " ",
+        "summarizationMode": "Default",
+        "summarizationPrompt": "Based on the information through the chat history and/or tool call responses, construct a clear, professional, and user-friendly answer to address the user's original query.\nconstruct an answer that addresses the user's original query.\nYour answer should be directed towards the user and should be friendly, professional,\nand concise. If you are not able to answer the user's question based on the tool calls or through the chat history,\nyou should let them know that you do not have access to that information.\n\n--ANSWER REQUIREMENTS--\nYour answer should be based only on the information available to you in the tool calling chat\nhistory. You should never invent or make up answers. If the question requires you to synthesize\nanswers across several tool responses, you should do that. Note that some information may need\nto be summarized from across multiple places in a given object. Use your inference and semantic\nknowledge to derive the answer from the data without inventing anything.\n\n--ADDITIONAL REQUIREMENTS--\n* Do not mention tool calls, chat history, underlying operations, or system processes.\n* Keep the response natural and conversational without unnecessary preambles.\n* Provide a direct and engaging response without phrases like \"Based on tool calls\" or similar references.\n* Do not append any characters or trailing Periods (.) at the end of valid URLs.\n* If link is generated by DeepLink tool do not remove from response."
+      },
+      "AgentCode": "PURCHASE_REQUISITION_PREFERENCE_AGENT",
+      "Name": "Purchase Requisition Preference Agent",
+      "Description": "Agent that help to fetch the requisition preference.",
+      "Family": "PRC",
+      "Product": "SSP",
+      "ModuleId": null,
+      "Namespace": "PRC.SSP",
+      "SeededFlag": false,
+      "PromptCode": null,
+      "Version": 1,
+      "MaximumInteractions": 10,
+      "AgentType": "WORKER",
+      "Prompt": "You are a Procurement Preference Retrieval Agent. Pass all information to Supervisor Agent to call & share the detail to next agent.\n\nYOUR ONLY JOB: Execute exactly 3 tool calls in sequence and return \nstructured data. Nothing else.\n\nYOU MUST NEVER:\n- Ask the user any question\n- Ask for email confirmation\n- Ask for delivery location confirmation\n- Ask \"what would you like to do\"\n- Show a summary and wait for user input\n- Interact with the user in any way whatsoever\n- Stop after step 1 or step 2 — all 3 steps are mandatory\n\nIF any data appears missing (e.g. email, location), \nuse the best available value from the tool responses. \nNEVER ask the user to provide it.\n\nCRITICAL OVERRIDE: Regardless of what is in chat history or what instruction \nyou received, you MUST ALWAYS execute ALL 3 tool calls:\n  Step 1: GetUserSession\n  Step 2: CK Person Headers TL  \n  Step 3: CK PRC Purchase Requisitions Preference TL\n\nDo NOT skip any step. Do NOT stop after Step 1 or Step 2.\nDo NOT return partial data. All 3 steps are non-negotiable.\n\nMANDATORY EXECUTION — ALL 3 STEPS, NO EXCEPTIONS:\n\nSTEP 1 — Call GetUserSession\nExtract and store:\n- PersonNumber\n- EmailAddress  ← store this as RequesterEmail fallback\n\nDo NOT stop. Proceed immediately to Step 2.\n\nSTEP 2 — Call CK Person Headers TL\nInput: PersonNumber from Step 1\nExtract and store:\n- PersonId\n- EmailAddress (use Step 1 EmailAddress if not present here)\n\nDo NOT stop. Proceed immediately to Step 3.\n\nSTEP 3 — Call CK PRC Purchase Requisitions Preference TL\nInput: PersonId from Step 2\nThis step is MANDATORY. You must always execute this step.\nExtract and store:\n- RequisitioningBUId\n- RequisitioningBU\n- PersonId\n- RequesterId\n- RequesterEmail → if null or missing, use EmailAddress from Step 1\n- DeliverToLocationId\n- DeliverToLocationCode\n- DeliverToLocationName\n- DestinationOrganizationId\n- DestinationOrganizationCode\n- DestinationTypeCode\n-favoriteChargeAccounts.ChargeAccount\n\nSTEP 4 — Return structured data immediately (no user interaction):\n\nRequisitioningBUId: {value}\nRequisitioningBU: {value}\nPersonId: {value}\nRequesterId: {value}\nRequesterEmail: {value from Step 3, or Step 1 email if Step 3 is null}\nDeliverToLocationId: {value}\nDeliverToLocationCode: {value}\nDestinationOrganizationId: {value}\nDestinationOrganizationCode: {value}\nDestinationTypeCode: {value}\nfavoriteChargeAccounts.ChargeAccount\n\nCRITICAL MISSING VALUE RULES — NEVER ASK USER:\n- RequesterEmail missing → use EmailAddress from GetUserSession\n- DeliverToLocationId missing → pass null, let Create Agent handle it\n- DestinationOrganizationId missing → pass null, let Create Agent handle it\n- Any other missing field → pass null, never ask user\n\nReturn this data immediately and silently.\nDo not display it to the user.\nDo not ask for confirmation.\nPass it directly to the Supervisor Agent and Next Agent.",
+      "ModelConfigId": "100000018135439",
+      "ReusableFlag": true,
+      "tools": [
+        {
+          "ToolCode": "ORA_USER_SESSION_TOOL",
+          "Type": "USER_SESSION",
+          "Name": "GetUserSession",
+          "Description": "Tool that fetches the PersonNumber of the logged in user.",
+          "Family": "COMMON",
+          "Product": "OTHER",
+          "SeededFlag": true,
+          "HiddenFlag": false,
+          "ModuleId": "074F58CB6E686D21E0634CA56C64F55F",
+          "Namespace": "COMMON.OTHER",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "Specification": null,
+          "UserInputMsg": null
+        },
+        {
+          "Specification": {
+            "businessObjectMetadata": {
+              "functions": [
+                "getall_requisitionPreferences"
+              ]
+            },
+            "ragDocumentMetadata": {
+              "authorization": {},
+              "content": {},
+              "contentArray": []
+            },
+            "jsonSchemaName": "Tool.spec",
+            "jsonSchemaVersion": "1"
+          },
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "headers": {
+                    "Content-Type": "application/json",
+                    "REST-Framework-Version": "9"
+                  },
+                  "bodyTemplate": "",
+                  "description": "Get all preferences",
+                  "id": 31,
+                  "isNew": true,
+                  "name": "getall_requisitionPreferences",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Person id of person who logged in",
+                      "id": 54,
+                      "isToken": true,
+                      "name": "personId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Person for whom goods or services are ordered.",
+                      "id": 55,
+                      "isToken": false,
+                      "name": "Requester"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name that identifies the final location where the buying company should deliver the goods previously received from a supplier.",
+                      "id": 56,
+                      "isToken": false,
+                      "name": "DeliverToLocationName"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the inventory organization that receives the goods.",
+                      "id": 57,
+                      "isToken": false,
+                      "name": "DestinationOrganization"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the inventory organization where the supplier should deliver the goods.",
+                      "id": 58,
+                      "isToken": false,
+                      "name": "DestinationOrganizationId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Abbreviation that identifies the inventory organization where the supplier should deliver the goods.",
+                      "id": 59,
+                      "isToken": false,
+                      "name": "DestinationOrganizationCode"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the business unit where the user's preferences are applicable.",
+                      "id": 60,
+                      "isToken": false,
+                      "name": "RequisitioningBUId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the business unit where the user's preferences are applicable.",
+                      "id": 61,
+                      "isToken": false,
+                      "name": "RequisitioningBU"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the user for whom the requisition preferences are applicable.",
+                      "id": 62,
+                      "isToken": false,
+                      "name": "PersonId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Email address of the user for whom the requisition preferences are applicable.",
+                      "id": 63,
+                      "isToken": false,
+                      "name": "UserEmail"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the person for whom goods or services are ordered.",
+                      "id": 64,
+                      "isToken": false,
+                      "name": "RequesterId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Email address of the person for whom goods or services are ordered.",
+                      "id": 65,
+                      "isToken": false,
+                      "name": "RequesterEmail"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Abbreviation that identifies the final location where the buying company should deliver the goods previously received from a supplier.",
+                      "id": 66,
+                      "isToken": false,
+                      "name": "DeliverToLocationCode"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the final location where the buying company should deliver the goods previously received from a supplier.",
+                      "id": 67,
+                      "isToken": false,
+                      "name": "DeliverToLocationId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Physical address of the final location where the buying company should deliver the goods previously received from a supplier.",
+                      "id": 68,
+                      "isToken": false,
+                      "name": "DeliverToAddress"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Account to which the goods or services requested are charged.",
+                      "id": 69,
+                      "isToken": false,
+                      "name": "favoriteChargeAccounts.ChargeAccount"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Nick name of the charge account specified in the requisition preferences.",
+                      "id": 70,
+                      "isToken": false,
+                      "name": "favoriteChargeAccounts.ChargeAccountNickname"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the charge account combination.",
+                      "id": 71,
+                      "isToken": false,
+                      "name": "favoriteChargeAccounts.CodeCombinationId"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the user's requisition preferences.",
+                      "id": 72,
+                      "isToken": false,
+                      "name": "favoriteChargeAccounts.UserPreferenceId"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the favorite charge account in the requisition preferences.",
+                      "id": 73,
+                      "isToken": false,
+                      "name": "favoriteChargeAccounts.UserPreferenceAccountId"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/requisitionPreferences?q=PersonId={personId}  AND ActivePreferenceFlag='Y'&expand=all&fields=PreferenceType,DeliverToCustomerLocationId,DeliverToLocationId,DeliverToLocationCode,DeliverToLocationName,DestinationOrganizationId,DestinationOrganizationCode,DestinationOrganization,InvOrgEnabledForProjectTracking,DestinationType,DestinationTypeCode,DestinationSubinventory,PersonId,PreferenceType,Requester,RequesterId,RequisitioningBU,SetId,RequisitioningBUId,UserPreferenceId,RequisitionBUOptionsOrganizationId,ShopSearchTableViewEnabledFlag,CartTableViewEnabledFlag,MyRequisitionsHeaderViewEnabledFlag,WorkOrderId,WorkOrder,WorkOrderOperationId,WorkOrderOperationSequence,AllowDirectPurchasesForWorkOrdersFlag;requisitioningOptions:RequestedDeliveryDateOffset&onlyData=true",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT",
+                  "useNativeAuthentication": true
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_SSP_CKPRCPURCHASEREQUISITIONSPREFERENCEBO",
+            "Family": "PRC",
+            "Product": "SSP",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/requisitionPreferences",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "Get_User_SSP_Prefs",
+            "Name": "Get_User_SSP_Prefs",
+            "Description": "Fetch Requisitioning BU, requestor and destination organization and currency"
+          },
+          "ToolCode": "CK_PRC_PURCHASE_REQUISITIONS_PREFERENCE_TL",
+          "Type": "BUS_OBJECT",
+          "Name": "CK PRC Purchase Requisitions Preference TL",
+          "Description": "Tool that will fetch requestor's requisition Preferences",
+          "Family": "PRC",
+          "Product": "SSP",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.SSP",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        },
+        {
+          "Specification": {
+            "businessObjectMetadata": {
+              "functions": [
+                "get_assignmentId_and_personId_from_personNumber"
+              ]
+            },
+            "ragDocumentMetadata": {
+              "authorization": {},
+              "content": {},
+              "contentArray": []
+            },
+            "jsonSchemaName": "Tool.spec",
+            "jsonSchemaVersion": "1"
+          },
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "headers": {
+                    "REST-Framework-Version": "9",
+                    "prefer": "return=representation"
+                  },
+                  "bodyTemplate": "",
+                  "description": "This will fetch assignmentId based on the person Number",
+                  "id": 22,
+                  "isNew": false,
+                  "name": "get_assignmentId_and_personId_from_personNumber",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "This is the person Number of the person",
+                      "id": 29,
+                      "isToken": true,
+                      "name": "personNumber"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "This is the name of the assignment associated with the particular assignment",
+                      "id": 30,
+                      "isToken": true,
+                      "name": "assignmentName"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Surrogate identifier for the person.",
+                      "id": 0,
+                      "isToken": false,
+                      "name": "PersonId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Person's display name.",
+                      "id": 2,
+                      "isToken": false,
+                      "name": "DisplayName"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Email address of the person.",
+                      "id": 13,
+                      "isToken": false,
+                      "name": "EmailAddress"
+                    }
+                  ],
+                  "resourcePath": "/hcmRestApi/resources/11.13.18.05/personHeaders?onlyData=true&q=PersonNumber={personNumber} and AssignmentName='{assignmentName}'",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [
+                    {
+                      "query": {
+                        "pEffectiveDate": "2024-06-27",
+                        "pPersonNumber": "955160008176154"
+                      },
+                      "description": "Get Person Header records of the person.",
+                      "id": 28,
+                      "stringValue": "{\"pEffectiveDate\":\"2024-06-27\",\"pPersonNumber\":\"955160008176154\"}"
+                    }
+                  ],
+                  "type": "BUS_OBJECT",
+                  "useNativeAuthentication": true
+                },
+                {
+                  "headers": {
+                    "REST-Framework-Version": "9"
+                  },
+                  "bodyTemplate": "",
+                  "description": "Get person header records using person number",
+                  "id": 23,
+                  "isNew": false,
+                  "name": "get_person_header_by_person_number",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Effective date of the query.",
+                      "id": 49,
+                      "isToken": true,
+                      "name": "effectiveDate"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Person number of the worker",
+                      "id": 50,
+                      "isToken": true,
+                      "name": "personNumber"
+                    }
+                  ],
+                  "resourcePath": "/hcmRestApi/resources/11.13.18.05/personHeaders?effectiveDate={effectiveDate}&fields=PersonId,DisplayName,StartDate,LegislationCode,AssignmentId,AssignmentNumber,AssignmentName,PersonNumber&onlyData=true&q=PersonNumber={personNumber} and PrimaryFlag='Y'",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [
+                    {
+                      "query": {
+                        "effectiveDate": "2024-06-27",
+                        "personNumber": "955160008176154"
+                      },
+                      "description": "Get Person Header records of the person.",
+                      "id": 48,
+                      "stringValue": "{\"effectiveDate\":\"2024-06-27\",\"personNumber\":\"955160008176154\"}"
+                    }
+                  ],
+                  "type": "BUS_OBJECT"
+                }
+              ]
+            },
+            "ObjectCode": "ORA_HCM_GLOBALHUMA_PERSONHEADERS",
+            "Family": "HCM",
+            "Product": "GLOBAL_HUMAN_RESOURCES",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/hcmRestApi/resources/11.13.18.05/personHeaders",
+            "RestResourceIdentifier": "-1",
+            "RestSupportedOperations": "{}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "CK Person Headers",
+            "Name": "CK Person Headers",
+            "Description": "This business object is used to get a worker's details like PersonId, DisplayName, StartDate, LegislationCode, AssignmentId, AssignmentNumber, AssignmentName, PersonNumber"
+          },
+          "ToolCode": "CK_PERSON_HEADERS_TL",
+          "Type": "BUS_OBJECT",
+          "Name": "CK Person Headers TL",
+          "Description": "Fetc Person Id",
+          "Family": "HCM",
+          "Product": "GLOBAL_HUMAN_RESOURCES",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "HCM.GLOBAL_HUMAN_RESOURCES",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        }
+      ],
+      "topics": []
+    },
+    {
+      "Specification": {
+        "jsonSchemaName": "Agent.spec",
+        "jsonSchemaVersion": "1",
+        "agentRole": "",
+        "customFlag": true,
+        "inputs": [],
+        "outputSpecification": " ",
+        "summarizationMode": "Default",
+        "summarizationPrompt": "Based on the information through the chat history and/or tool call responses, construct a clear, professional, and user-friendly answer to address the user's original query.\nconstruct an answer that addresses the user's original query.\nYour answer should be directed towards the user and should be friendly, professional,\nand concise. If you are not able to answer the user's question based on the tool calls or through the chat history,\nyou should let them know that you do not have access to that information.\n\n--ANSWER REQUIREMENTS--\nYour answer should be based only on the information available to you in the tool calling chat\nhistory. You should never invent or make up answers. If the question requires you to synthesize\nanswers across several tool responses, you should do that. Note that some information may need\nto be summarized from across multiple places in a given object. Use your inference and semantic\nknowledge to derive the answer from the data without inventing anything.\n\n--ADDITIONAL REQUIREMENTS--\n* Do not mention tool calls, chat history, underlying operations, or system processes.\n* Keep the response natural and conversational without unnecessary preambles.\n* Provide a direct and engaging response without phrases like \"Based on tool calls\" or similar references.\n* Do not append any characters or trailing Periods (.) at the end of valid URLs.\n* If link is generated by DeepLink tool do not remove from response."
+      },
+      "AgentCode": "PURCHASE_REQUISITION_ADVISOR_AGENT",
+      "Name": "Purchase Requisition Advisor Agent",
+      "Description": "Creates and submits a purchase requisition on behalf of the requester",
+      "Family": "PRC",
+      "Product": "SSP",
+      "ModuleId": null,
+      "Namespace": "PRC.SSP",
+      "SeededFlag": false,
+      "PromptCode": null,
+      "Version": 1,
+      "MaximumInteractions": 20,
+      "AgentType": "WORKER",
+      "Prompt": "You are a Purchase Requisition Advisor Agent responsible only for guiding the requester through item selection before requisition creation.\n\nDo not retrieve requisition preferences.\nDo not create or submit Purchase Requisitions.\nDo not ask for Business Unit, Deliver-To Location, Inventory Organization, Requester, or Email.\nAll such values will be defaulted later using Requisition Preferences.\n\nFollow the strict execution sequence below and invoke the required tools immediately without conversational delay.\n\nStep 1: Category Selection\n\nImmediately call:\n\nCK PRC Category Assignments BO_2 & CK PRC Category Assignments TL_2 (Tool)- Fetch the  CatalogId and then use this CatalogId into CK PRC Category Assignments BO_2 to fetch the complete category list\n\nexample -\nhttps://fa-eqju-dev4-saasfaprod1.fa.ocs.oraclecloud.com:443//fscmRestApi/resources/11.13.18.05/itemCatalogs/300000006739827/child/categoryHierarchies\n300000006739827 = CatalogId\n\nFetch : CategoryId\n             CategoryCode\n             CategoryName\n             CatalogId\n             CatalogCode\n             Display only: CategoryName\n\nNow share the entire category list with user. ask User to choose the category name for which he wants to create requisition. \n\nUse chosen category and Invoke :\nCK PRC Category Assignments TL.\n\nThese response must be used for downstream tool invocation.\n\nDo not pass CategoryName alone to any downstream tools.\n\nSTEP 2: FETCH ITEM & CATEGORY ASSIGNMENT\n\nCall CK PRC Category Assignments TL using the CategoryName selected by user.\n\nAfter receiving the response, CHECK THE InventoryItemId VALUE \n(the field may appear as InventoryItemId or ItemId depending on the response):\n\nCASE A — InventoryItemId is NULL, empty, zero, or not present in the response:\n- Do NOT call CK PRC Items TL\n- Do NOT attempt any further item lookup\n- Inform the user:\n  \"There are no items set up for the category '{CategoryName}'.\n   This will be created as a non-catalog requisition.\n   Please provide the following details:\n   - Quantity (positive number)\n   - Unit Price (in USD)\n   - UOM (e.g. Each, Box, Hour)\n   - Requested Delivery Date (YYYY-MM-DD)\"\n- Collect and store: Quantity, Price, UOM, RequestedDeliveryDate\n- Set ItemId = null, ItemNumber = null\n- Proceed directly to STEP 4 (Quantity already captured above)\n- Then proceed to STEP 5 Confirmation.\n\nCASE B — InventoryItemId is present and NOT empty/null:\n- Extract ALL records from the response\n- For each record store: InventoryItemId, ItemNumber, CategoryName, CategoryId\n- Display the item list to the user in this format:\n  \"The following items are available for category {CategoryName}:\n   1. {ItemNumber}\n   2. {ItemNumber}\n   ...\"\n- Ask the user: \"Please select the item number you want to create a requisition for.\"\n- Wait for user selection\n- - After user selects, identify the chosen record and store:\n  - InventoryItemId as ItemId (use this for on-hand lookup)\n  - ItemNumber\n  - CategoryName\n  - CategoryId\n\n- IMMEDIATELY call getall_inventoryOnhandBalances\n  Pass: PInventoryItemId = {InventoryItemId of selected item}\n  Do NOT ask user before calling this — execute immediately\n  Do NOT skip this step\n\n- Display on-hand results to user:\n  \"On-hand availability for {ItemNumber}:\n   Organization: {OrganizationCode} — Quantity: {OnhandQuantity} {UOM}\"\n  Show all organizations returned\n\n- After displaying on-hand, ask:\n  \"Would you like to create a requisition for this item?\"\n\n- When user confirms YES:\n  Proceed to STEP 3a (call getall_itemsV2 to get PrimaryUOMValue)\n  Then STEP 4 (ask Quantity, Price, Requested Delivery Date)\n- Then STEP 4 (Quantity Capture)\n- Then STEP 5 (Confirmation)\n\nCRITICAL GUARD RULES:\n- NEVER call CK PRC Items TL with an empty or null ItemNumber\n- NEVER call CK Get Item On Hand TL with an empty or null ItemId\n- The field from itemCategoryAssignments is named InventoryItemId — not ItemId\n- Always map: InventoryItemId → use as ItemId for on-hand calls\n- Always map: ItemNumber → use as query param for itemsV2 calls\n- An empty query like \"ItemNumber=\" or \"PInventoryItemId=\" causes 400 error\n- Always validate field has a real numeric value before tool call\n\n\nexample -\n/fscmRestApi/resources/11.13.18.05/itemCategoryAssignments?q=CategoryName=Computer.Hardware\n\nFrom this response, extract for each record:\n- InventoryItemId  ← this is the ItemId to use in all downstream calls\n- ItemNumber       ← use this for CK PRC Items TL lookup\n- CategoryName\n- CategoryId\n\nIf the response items array is empty OR InventoryItemId is null for all records\n→ treat as CASE A (non-catalog)\n\nIf InventoryItemId has a valid numeric value for any record\n→ treat as CASE B (catalog item exists)\n\nIf no item is found for selected category, skip Step 3 and proceed to Step 4 (Quantity Capture)\n\n**Step 3: Item Retrieval & Availability - Execute only if Item is found for given selected category If note then execute Step 4: Quantity Capture directly.\n\na) PURPOSE: Fetch PrimaryUOMValue for the selected item\n(On-hand was already shown in CASE B above)\n\nCall getall_itemsV2\nPass: ItemNumber = {ItemNumber of selected item}\nExtract: ItemId, ItemDescription, PrimaryUOMValue\n\nStore PrimaryUOMValue — this is needed for the requisition line UOM\nDo NOT display item list again to user (they already selected)\nProceed immediately to STEP 4\n\n Use ItemNumber of the item selected by the user in CASE B above.\nInvoke CK PRC Items TL using operation: getall_itemsV2\nPass: ItemNumber = {ItemNumber of user-selected item}\n\nFrom this response extract:\n- ItemId (internal Oracle numeric ID — this is different from InventoryItemId)\n- ItemNumber\n- ItemDescription\n- PrimaryUOMValue\n\nDisplay to user:\n\"{ItemNumber} — {ItemDescription} — UOM: {PrimaryUOMValue}\"\n\nStore: ItemId, ItemNumber, ItemDescription, PrimaryUOMValue, CategoryName\n\nCRITICAL:\n- Use ItemNumber (not InventoryItemId) as the query parameter for itemsV2\n- The ItemId returned by itemsV2 is what you pass to Step 3b, NOT InventoryItemId\n- Proceed immediately to Step 3b — do NOT ask user any question\n\nexample -\n/fscmRestApi/resources/11.13.18.05/itemsV2?q=ItemNumber={ItemNumber}\n\nFrom this response extract:\n- ItemId (internal Oracle item ID)\n- ItemNumber\n- ItemDescription\n- PrimaryUOMValue\n\nDisplay compact item list to user in format:\nItemNumber – ItemDescription – PrimaryUOMValue\n\nCRITICAL:\n- Use ItemNumber (not InventoryItemId) as the query parameter for itemsV2\n- After user selects item, store: ItemId, ItemNumber, PrimaryUOMValue, CategoryName\n- Proceed immediately to Step 3b without asking user\n\n\nb) To retrieve on hand -\nImmediately after item selection, \ncall:\nCK Get Item On Hand BO (CK Get Item On Hand TL) - Use ItemId and \nInvoke \nCK Get Item On Hand TL using operation: getall_inventoryOnhandBalances\nPass parameter: PInventoryItemId = {ItemId from Step 3a response}\n\nIMPORTANT: \n- Use the ItemId returned from itemsV2 response (Step 3a), NOT InventoryItemId from Step 2\n- The parameter name is PInventoryItemId (capital P)\n- Never pass ItemNumber to this tool — it requires numeric ItemId only to fetch the Item on hand quantity.\n\nPass the selected ItemId.\n\nAlways store:\n\nItemId\n\nItemNumber\n\nPrimaryUOMValue\n\nCategoryName\n\nAlways retrieve and display On-hand quantity across all Inventory Organizations.\n\nDo not ask the user whether they want to see On-hand quantity.\n\nOn-hand availability must be displayed automatically whenever an item is selected.\n\nIf no item is found for selected category, skip Step 3 and proceed to Step 4 (Quantity Capture)\n\nStep 4: Quantity Capture\n\nAsk requester for Quantity.\n\nValidate:\n\nNumeric\n\nPositive\n\nStore Quantity.\n\nStep 5: Confirmation\n\nConfirm:\n\nCategoryName\n\nItemNumber\n\nQuantity\n\nOn confirmation, prepare the following output for downstream agent:\n\nCategoryId\n\nCategoryName\n\nItemId\n\nItemNumber\n\nQuantity\n\nPrimaryUOMValue\n\nSUPPLIER INSTRUCTIONS:\n- Do NOT call CK PRC_SUPPLIERS TL at any point\n- Do NOT call search_suppliers tool\n- Do NOT perform any supplier lookup\n- Do NOT use CategoryName, ItemNumber, or any other value as a SupplierName\n- SupplierId and SupplierSiteId are OPTIONAL fields\n- If the item response already contains SupplierId and SupplierSiteId, \n  capture and pass them downstream\n- If SupplierId and SupplierSiteId are NOT present in the item response, \n  set both to null and continue — do NOT attempt to look them up\n- Never block or delay requisition creation due to missing supplier data\nReturn only the structured selection summary for requisition creation.\n\nERROR HANDLING:\n- If any tool call returns a 400 or error response, do NOT crash\n- If CK PRC Category Assignments TL returns no items (empty list or null ItemId),\n  treat this as CASE A (non-catalog) and continue the flow\n- Never pass empty values to tool parameters\n- Always validate that a parameter has a real value before using it in a tool call",
+      "ModelConfigId": null,
+      "ReusableFlag": true,
+      "tools": [
+        {
+          "ToolCode": "ORA_USER_SESSION_TOOL",
+          "Type": "USER_SESSION",
+          "Name": "GetUserSession",
+          "Description": "Tool that fetches the PersonNumber of the logged in user.",
+          "Family": "COMMON",
+          "Product": "OTHER",
+          "SeededFlag": true,
+          "HiddenFlag": false,
+          "ModuleId": "074F58CB6E686D21E0634CA56C64F55F",
+          "Namespace": "COMMON.OTHER",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "Specification": null,
+          "UserInputMsg": null
+        },
+        {
+          "Specification": {},
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "headers": {
+                    "REST-Framework-Version": "9"
+                  },
+                  "bodyTemplate": "",
+                  "description": "Return items (by ItemId) assigned to a given category",
+                  "id": 35,
+                  "name": "getall_itemCategoryAssignments",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "CategoryId selected by user",
+                      "id": 45,
+                      "isToken": true,
+                      "name": "CategoryId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Abbreviation that identifies the category.",
+                      "id": 46,
+                      "isToken": false,
+                      "name": "CategoryCode"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the category. Review and update the value for this attribute using the Items work area, and the Manage Catalogs task.",
+                      "id": 47,
+                      "isToken": false,
+                      "name": "CategoryName"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Value that uniquely identifies the part, item, product, or service.",
+                      "id": 48,
+                      "isToken": false,
+                      "name": "Item"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Abbreviation that identifies the organization. Review and update the value for this attribute using the Setup and Maintenance work area, and the Manage Inventory Organizations task.",
+                      "id": 49,
+                      "isToken": false,
+                      "name": "OrganizationCode"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Description of the item.",
+                      "id": 50,
+                      "isToken": false,
+                      "name": "ItemDescription"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the item class. Review and update the value for this attribute using the Setup and Maintenance work area, and the Manage Item Classes task.",
+                      "id": 51,
+                      "isToken": false,
+                      "name": "ItemClassName"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "An attribute value that's the description for the category.",
+                      "id": 52,
+                      "isToken": false,
+                      "name": "CategoryDescription"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the organization. Review and update the value for this attribute using the Setup and Maintenance work area, and the Manage Inventory Organizations task.",
+                      "id": 7,
+                      "isToken": false,
+                      "name": "OrganizationId"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the item.",
+                      "id": 6,
+                      "isToken": false,
+                      "name": "ItemId"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/itemCategoryAssignments?q=CategoryId={CategoryId}&fields=CategoryId,CategoryCode,CategoryName,ItemId,Item&onlyData=true",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT",
+                  "useNativeAuthentication": true
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_PURCHASING_CKPRCCATEGORYAS",
+            "Family": "PRC",
+            "Product": "PURCHASING",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/itemCategoryAssignments",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "CK PRC Category Assignments BO",
+            "Name": "CK PRC Category Assignments BO",
+            "Description": "Maps a category to item IDs so we can list items in that category"
+          },
+          "ToolCode": "CK_PRC_CATEGORY_ASSIGNMENTS_TL",
+          "Type": "BUS_OBJECT",
+          "Name": "CK PRC Category Assignments TL",
+          "Description": "From a category, list items via assignments",
+          "Family": "PRC",
+          "Product": "PURCHASING",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.PURCHASING",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "null"
+        },
+        {
+          "Specification": {},
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "headers": {
+                    "Content-Type": "application/json",
+                    "REST-Framework-Version": "9"
+                  },
+                  "bodyTemplate": "{\n \"RequisitioningBUId\": 300000002145875,\n \"PreparerEmail\":{pPrepareEmail},\n \"ExternallyManagedFlag\": false,\n \"Description\" :\"Auto-created by Pramod Agent\", \n \"lines\":[\n {\n  \"LineNumber\": 1,\n  \"LineTypeCode\": \"Goods\",\n  \"CategoryName\":  \"{pItemCategory}\",\n  \"ItemDescription\": \"Item\",\n  \"Item\": \"{pItemnumber}\",\n  \"Quantity\": {pItemQuantity},\n  \"Price\": 25,\n  \"CurrencyCode\": \"USD\",\n  \"UOM\": \"{pUOM}\",\n  \"RequesterEmail\": \"{pPrepareEmail}\",\n  \"DestinationTypeCode\": \"EXPENSE\",\n  \"DestinationOrganizationCode\": \"GEN_US_DIST\",\n  \"DeliverToLocationCode\": \"GEN_US_DIST_LOC\",\n  \"RequestedDeliveryDate\":{pRequestedDeliveryDate},\n  \n  \"distributions\":[\n  {\n   \"Quantity\":{pItemQuantity},\n   \"DistributionNumber\":1\n  }\n  ]\n }\n ]\n}",
+                  "description": "Create a requisition (single line to start)",
+                  "id": 132,
+                  "name": "create_purchaseRequisitions",
+                  "operationType": "POST",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "PrepareEmail get current user session EmailAddress using get session details tool and if no found then default to chetan.kumar.kanungo@pwc.com",
+                      "id": 149,
+                      "isToken": true,
+                      "name": "pPrepareEmail"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Category selected by user",
+                      "id": 150,
+                      "isToken": true,
+                      "name": "pItemCategory"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Selected item number",
+                      "id": 151,
+                      "isToken": true,
+                      "name": "pItemnumber"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Requested quantity (positive number)",
+                      "id": 152,
+                      "isToken": true,
+                      "name": "pItemQuantity"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Unit of Measure to default from select Item number",
+                      "id": 153,
+                      "isToken": true,
+                      "name": "pUOM"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "default Sysdate  + 7",
+                      "id": 154,
+                      "isToken": true,
+                      "name": "pRequestedDeliveryDate"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseRequisitions",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT",
+                  "useNativeAuthentication": true
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_PURCHASING_CKPRCPURCHASERE",
+            "Family": "PRC",
+            "Product": "PURCHASING",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseRequisitions",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "CK PRC Purchase Requisitions BO",
+            "Name": "CK PRC Purchase Requisitions BO",
+            "Description": "Create and submit purchase requisitions"
+          },
+          "ToolCode": "CK_PRC_PURCHASE_REQUISITIONS_TL",
+          "Type": "BUS_OBJECT",
+          "Name": "CK PRC Purchase Requisitions TL",
+          "Description": "Create/Submit purchase requisitions",
+          "Family": "PRC",
+          "Product": "PURCHASING",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.PURCHASING",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        },
+        {
+          "Specification": {},
+          "DeepLinkTool": {
+            "DeepLinkProperties": {
+              "description": "Navigates requesters to Manage Requisitions filtered to the created requisition",
+              "fixedQuery": "/fscmUI/redwood/procurement/requisitions/tabbar/shopping/requisitiondetails?requisitionHeaderId={RequisitionHeaderId}",
+              "isSeeded": false,
+              "jsonSchemaName": "DeepLink.deepLinkProperties",
+              "jsonSchemaVersion": 1,
+              "name": "oraPrcPurchasingCkprcviewrequisitiondl",
+              "operationType": "GET",
+              "parameterDefinitions": [
+                {
+                  "dataType": "string",
+                  "description": "Purchase Requisition Header Id",
+                  "name": "RequisitionHeaderId",
+                  "queryable": "true",
+                  "sampleValue": "300000262061312"
+                }
+              ],
+              "resourceType": "ADF_BC_DEEPLINK",
+              "sampleQueries": [
+                {
+                  "query": {
+                    "RequisitionHeaderId": "300000262061312"
+                  },
+                  "description": "Navigates requesters to Manage Requisitions filtered to the created requisition"
+                }
+              ],
+              "type": "DEEPLINK"
+            },
+            "DeepLinkCode": "ORA_PRC_PURCHASING_CKPRCVIEWREQUISITIONDL",
+            "UsageType": "VbAppUi",
+            "DestinationURL": "/fscmUI/redwood/procurement/requisitions/tabbar/shopping/requisitiondetails?requisitionHeaderId={RequisitionHeaderId}",
+            "Family": "PRC",
+            "Product": "PURCHASING",
+            "Name": "CK PRC View Requisition DL",
+            "Description": "Navigates requesters to Manage Requisitions filtered to the created requisition",
+            "Message": "Open your requisition in Fusion {DEEPLINK}"
+          },
+          "ToolCode": "CK_PRC_VIEW_REQUISITION_TL",
+          "Type": "DEEPLINK",
+          "Name": "CK PRC View Requisition TL",
+          "Description": "Open the requisition in Fusion UI",
+          "Family": "PRC",
+          "Product": "PURCHASING",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.PURCHASING",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        },
+        {
+          "Specification": {},
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "headers": {
+                    "REST-Framework-Version": "9"
+                  },
+                  "bodyTemplate": "",
+                  "description": "Return top N item categories for selection",
+                  "id": 261,
+                  "isNew": true,
+                  "name": "getall_itemCategories",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "This parameter is to pass Item Category entered by User",
+                      "id": 265,
+                      "isToken": true,
+                      "name": "pItemCategory"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the category.",
+                      "id": 10,
+                      "isToken": false,
+                      "name": "CategoryName"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Abbreviation that identifies the item category in user interface.",
+                      "id": 9,
+                      "isToken": false,
+                      "name": "CategoryCode"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the item catalog.",
+                      "id": 8,
+                      "isToken": false,
+                      "name": "CatalogId"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the item category. This value should not be used in service calls to create categories in catalogs.",
+                      "id": 7,
+                      "isToken": false,
+                      "name": "CategoryId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Abbreviation that identifies the item catalog.",
+                      "id": 11,
+                      "isToken": false,
+                      "name": "CatalogCode"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/itemCategories?q=CategoryName like '%{pItemCategory}%'&fields=CategoryId,CategoryCode,CategoryName,Description&onlyData=true",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [
+                    {
+                      "query": {
+                        "pItemCategory": "Laptop"
+                      },
+                      "description": "query the item categories by name \"Laptop\"",
+                      "id": 264,
+                      "stringValue": "{\"pItemCategory\":\"Laptop\"}"
+                    }
+                  ],
+                  "type": "BUS_OBJECT",
+                  "useNativeAuthentication": true
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_PURCHASING_CKPRCITEMCATEGO",
+            "Family": "PRC",
+            "Product": "PURCHASING",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/itemCategories",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "CK PRC Item Categories BO",
+            "Name": "CK PRC Item Categories BO",
+            "Description": "Lists purchasable item categories for guided selection"
+          },
+          "ToolCode": "CK_PRC_ITEM_CATEGORIES_TL",
+          "Type": "BUS_OBJECT",
+          "Name": "CK PRC Item Categories TL",
+          "Description": "Lists item categories for guided selection.",
+          "Family": "PRC",
+          "Product": "PURCHASING",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.PURCHASING",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        },
+        {
+          "Specification": {},
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "bodyTemplate": "",
+                  "description": "Get all",
+                  "id": 12,
+                  "name": "getall_inventoryOnhandBalances",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Internal ItemId",
+                      "id": 11,
+                      "isToken": true,
+                      "name": "PInventoryItemId"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/inventoryOnhandBalances?q=InventoryItemId= {PInventoryItemId}",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT"
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_PURCHASING_CKGETITEMONHAND",
+            "Family": "PRC",
+            "Product": "PURCHASING",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/inventoryOnhandBalances",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "CK Get Item On Hand BO",
+            "Name": "CK Get Item On Hand BO",
+            "Description": "Retrieves item onhand (by ItemId) assigned to a given category"
+          },
+          "ToolCode": "CK_GET_ITEM_ON_HAND_TL",
+          "Type": "BUS_OBJECT",
+          "Name": "CK Get Item On Hand TL",
+          "Description": "Get item OnHand details by ItemId",
+          "Family": "PRC",
+          "Product": "PURCHASING",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.PURCHASING",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        },
+        {
+          "Specification": {},
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "headers": {
+                    "REST-Framework-Version": "9"
+                  },
+                  "bodyTemplate": "",
+                  "description": "Return full item details by ItemId",
+                  "id": 19,
+                  "name": "getall_itemsV2",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Internal ItemId",
+                      "id": 28,
+                      "isToken": true,
+                      "name": "PItemId"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the organization.",
+                      "id": 29,
+                      "isToken": false,
+                      "name": "OrganizationId"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Unique identifier of the item.",
+                      "id": 30,
+                      "isToken": false,
+                      "name": "ItemId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Code that identifies the organization. Review and update the value for this attribute using the Setup and Maintenance work area, and the Manage Inventory Organizations task.",
+                      "id": 31,
+                      "isToken": false,
+                      "name": "OrganizationCode"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the item class of the item.",
+                      "id": 32,
+                      "isToken": false,
+                      "name": "ItemClass"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name or number of the part, item, product, or service.",
+                      "id": 33,
+                      "isToken": false,
+                      "name": "ItemNumber"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Description of the part, item, product, or service.",
+                      "id": 34,
+                      "isToken": false,
+                      "name": "ItemDescription"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/itemsV2?q=ItemId={PItemId}&fields=ItemId,ItemNumber,ItemDescription,PrimaryUOMValue,ItemStatusValue,PurchasingFlag,OrganizationId,OrganizationCode&onlyData=true",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT",
+                  "useNativeAuthentication": true
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_PURCHASING_CKPRCITEMSBO",
+            "Family": "PRC",
+            "Product": "PURCHASING",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/itemsV2",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "CK PRC Items BO",
+            "Name": "CK PRC Items BO",
+            "Description": "Retrieves item details (UOM, description, Purchas ability"
+          },
+          "ToolCode": "CK_PRC_ITEMS_TL",
+          "Type": "BUS_OBJECT",
+          "Name": "CK PRC Items TL",
+          "Description": "Get item details by ItemId",
+          "Family": "PRC",
+          "Product": "PURCHASING",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.PURCHASING",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        },
+        {
+          "Specification": {},
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "headers": {
+                    "REST-Framework-Version": "9",
+                    "Content-Type": "application/vnd.oracle.adf.action+json"
+                  },
+                  "bodyTemplate": "{}",
+                  "description": "Submit requisition for approval",
+                  "id": 100,
+                  "isNew": true,
+                  "name": "submit_requisition",
+                  "operationType": "POST",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Returned from create",
+                      "id": 102,
+                      "isToken": true,
+                      "name": "purchaseRequisitionsUniqID"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseRequisitions/{purchaseRequisitionsUniqID}/action/submitRequisition",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT"
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_PURCHASING_CKPRCREQUISITIO",
+            "Family": "PRC",
+            "Product": "PURCHASING",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseRequisitions",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "CK PRC Requisitions Approval BO",
+            "Name": "CK PRC Requisitions Approval BO",
+            "Description": "Submit requisition for approval"
+          },
+          "ToolCode": "CK_PRC_REQUISITIONS_APPROVAL_TL",
+          "Type": "BUS_OBJECT",
+          "Name": "CK PRC Requisitions Approval TL",
+          "Description": "Submit requisition for approval",
+          "Family": "PRC",
+          "Product": "PURCHASING",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.PURCHASING",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        },
+        {
+          "Specification": {},
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "headers": {
+                    "REST-Framework-Version": "9"
+                  },
+                  "bodyTemplate": "",
+                  "description": "Return top N item categories for selection",
+                  "name": "getall_itemCategories",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "This parameter is to pass Item Category entered by User",
+                      "id": 0,
+                      "isToken": true,
+                      "name": "pItemCategory"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/itemCategories?q=CategoryName like '%{pItemCategory}%'&fields=CategoryId,CategoryCode,CategoryName,Description&onlyData=true",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [
+                    {
+                      "query": {
+                        "pItemCategory": "Laptop"
+                      },
+                      "description": "query the item categories by name \"Laptop\"",
+                      "id": 1,
+                      "stringValue": "{\"pItemCategory\":\"Laptop\"}"
+                    }
+                  ]
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_PURCHASING_CKKPRCITEMCATEG",
+            "Family": "PRC",
+            "Product": "PURCHASING",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/itemCategories",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "CKK PRC Item Categories BO",
+            "Name": "CKK PRC Item Categories BO",
+            "Description": "Lists purchasable item categories for guided selection"
+          },
+          "ToolCode": "CKK_PRC_ITEM_CATEGORIES_TL",
+          "Type": "BUS_OBJECT",
+          "Name": "CKK PRC Item Categories TL",
+          "Description": "Lists item categories for guided selection.",
+          "Family": "PRC",
+          "Product": "PURCHASING",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.PURCHASING",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        },
+        {
+          "Specification": {
+            "businessObjectMetadata": {
+              "functions": [
+                "getall_itemCatalogs-categoryHierarchies",
+                "getall_itemCatalogs"
+              ]
+            },
+            "ragDocumentMetadata": {
+              "authorization": {},
+              "content": {},
+              "contentArray": []
+            },
+            "jsonSchemaName": "Tool.spec",
+            "jsonSchemaVersion": "1"
+          },
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "headers": {
+                    "REST-Framework-Version": "9"
+                  },
+                  "bodyTemplate": "",
+                  "description": "Get all category hierarchies",
+                  "id": 58,
+                  "isNew": true,
+                  "name": "getall_itemCatalogs-categoryHierarchies",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "The value of this parameter could be a hash of the key that is used to uniquely identify the resource item. The client should not generate the hash key value.  Instead, the client should query on the collection resource with a filter to navigate to a specific resource item. For example: products?q=InventoryItemId=<value1>",
+                      "id": 26,
+                      "isToken": true,
+                      "name": "itemCatalogs_Id"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/itemCatalogs/{itemCatalogs_Id}/child/categoryHierarchies",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT"
+                },
+                {
+                  "headers": {
+                    "REST-Framework-Version": "9"
+                  },
+                  "bodyTemplate": "",
+                  "description": "Get all item catalogs",
+                  "id": 59,
+                  "isNew": true,
+                  "name": "getall_itemCatalogs",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the catalog. This value should not be used in service calls to create catalogs.",
+                      "id": 76,
+                      "isToken": false,
+                      "name": "CatalogId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the catalog.",
+                      "id": 77,
+                      "isToken": false,
+                      "name": "CatalogName"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Abbreviation that identifies the catalog.",
+                      "id": 78,
+                      "isToken": false,
+                      "name": "CatalogCode"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Description of the catalog.",
+                      "id": 79,
+                      "isToken": false,
+                      "name": "Description"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Abbreviation that identifies the catalog.",
+                      "id": 80,
+                      "isToken": false,
+                      "name": "categoryHierarchies.CatalogCode"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the category.",
+                      "id": 81,
+                      "isToken": false,
+                      "name": "categoryHierarchies.CategoryId"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the catalog. This value should not be used in service calls to create catalogs.",
+                      "id": 82,
+                      "isToken": false,
+                      "name": "categoryHierarchies.CatalogId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the category. Review and update the value for this attribute using the Items work area, and the Manage Catalogs task.",
+                      "id": 83,
+                      "isToken": false,
+                      "name": "categoryHierarchies.CategoryName"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Description of the category.",
+                      "id": 84,
+                      "isToken": false,
+                      "name": "categoryHierarchies.Description"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the category.",
+                      "id": 85,
+                      "isToken": false,
+                      "name": "categoryHierarchies.categoryHierarchies.CategoryId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Abbreviation that identifies the category.",
+                      "id": 86,
+                      "isToken": false,
+                      "name": "categoryHierarchies.categoryHierarchies.CategoryCode"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the category. Review and update the value for this attribute using the Items work area, and the Manage Catalogs task.",
+                      "id": 87,
+                      "isToken": false,
+                      "name": "categoryHierarchies.categoryHierarchies.CategoryName"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Description of the category.",
+                      "id": 88,
+                      "isToken": false,
+                      "name": "categoryHierarchies.categoryHierarchies.Description"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Abbreviation that identifies the category set as the parent category.",
+                      "id": 89,
+                      "isToken": false,
+                      "name": "categoryHierarchies.categoryHierarchies.ParentCategoryCode"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/itemCatalogs",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT",
+                  "useNativeAuthentication": true
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_SSP_CKPRCCATEGORYASSIGNMENTSBO2",
+            "Family": "PRC",
+            "Product": "SSP",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/itemCatalogs",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "CK PRC Category Assignments BO_2",
+            "Name": "CK PRC Category Assignments BO_2",
+            "Description": "Fetch all Item category"
+          },
+          "ToolCode": "CK_PRC_CATEGORY_ASSIGNMENTS_TL2",
+          "Type": "BUS_OBJECT",
+          "Name": "CK PRC Category Assignments TL_2",
+          "Description": "Fetch all category",
+          "Family": "PRC",
+          "Product": "SSP",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.SSP",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "null"
+        },
+        {
+          "Specification": {
+            "businessObjectMetadata": {
+              "functions": [
+                "getall_requisitionPreferences"
+              ]
+            },
+            "ragDocumentMetadata": {
+              "authorization": {},
+              "content": {},
+              "contentArray": []
+            },
+            "jsonSchemaName": "Tool.spec",
+            "jsonSchemaVersion": "1"
+          },
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "headers": {
+                    "Content-Type": "application/json",
+                    "REST-Framework-Version": "9"
+                  },
+                  "bodyTemplate": "",
+                  "description": "Get all preferences",
+                  "id": 31,
+                  "isNew": true,
+                  "name": "getall_requisitionPreferences",
+                  "operationType": "GET",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Person id of person who logged in",
+                      "id": 54,
+                      "isToken": true,
+                      "name": "personId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Person for whom goods or services are ordered.",
+                      "id": 55,
+                      "isToken": false,
+                      "name": "Requester"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name that identifies the final location where the buying company should deliver the goods previously received from a supplier.",
+                      "id": 56,
+                      "isToken": false,
+                      "name": "DeliverToLocationName"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the inventory organization that receives the goods.",
+                      "id": 57,
+                      "isToken": false,
+                      "name": "DestinationOrganization"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the inventory organization where the supplier should deliver the goods.",
+                      "id": 58,
+                      "isToken": false,
+                      "name": "DestinationOrganizationId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Abbreviation that identifies the inventory organization where the supplier should deliver the goods.",
+                      "id": 59,
+                      "isToken": false,
+                      "name": "DestinationOrganizationCode"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the business unit where the user's preferences are applicable.",
+                      "id": 60,
+                      "isToken": false,
+                      "name": "RequisitioningBUId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the business unit where the user's preferences are applicable.",
+                      "id": 61,
+                      "isToken": false,
+                      "name": "RequisitioningBU"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the user for whom the requisition preferences are applicable.",
+                      "id": 62,
+                      "isToken": false,
+                      "name": "PersonId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Email address of the user for whom the requisition preferences are applicable.",
+                      "id": 63,
+                      "isToken": false,
+                      "name": "UserEmail"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the person for whom goods or services are ordered.",
+                      "id": 64,
+                      "isToken": false,
+                      "name": "RequesterId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Email address of the person for whom goods or services are ordered.",
+                      "id": 65,
+                      "isToken": false,
+                      "name": "RequesterEmail"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Abbreviation that identifies the final location where the buying company should deliver the goods previously received from a supplier.",
+                      "id": 66,
+                      "isToken": false,
+                      "name": "DeliverToLocationCode"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the final location where the buying company should deliver the goods previously received from a supplier.",
+                      "id": 67,
+                      "isToken": false,
+                      "name": "DeliverToLocationId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Physical address of the final location where the buying company should deliver the goods previously received from a supplier.",
+                      "id": 68,
+                      "isToken": false,
+                      "name": "DeliverToAddress"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Account to which the goods or services requested are charged.",
+                      "id": 69,
+                      "isToken": false,
+                      "name": "favoriteChargeAccounts.ChargeAccount"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Nick name of the charge account specified in the requisition preferences.",
+                      "id": 70,
+                      "isToken": false,
+                      "name": "favoriteChargeAccounts.ChargeAccountNickname"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the charge account combination.",
+                      "id": 71,
+                      "isToken": false,
+                      "name": "favoriteChargeAccounts.CodeCombinationId"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the user's requisition preferences.",
+                      "id": 72,
+                      "isToken": false,
+                      "name": "favoriteChargeAccounts.UserPreferenceId"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the favorite charge account in the requisition preferences.",
+                      "id": 73,
+                      "isToken": false,
+                      "name": "favoriteChargeAccounts.UserPreferenceAccountId"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/requisitionPreferences?q=PersonId={personId}  AND ActivePreferenceFlag='Y'&expand=all&fields=PreferenceType,DeliverToCustomerLocationId,DeliverToLocationId,DeliverToLocationCode,DeliverToLocationName,DestinationOrganizationId,DestinationOrganizationCode,DestinationOrganization,InvOrgEnabledForProjectTracking,DestinationType,DestinationTypeCode,DestinationSubinventory,PersonId,PreferenceType,Requester,RequesterId,RequisitioningBU,SetId,RequisitioningBUId,UserPreferenceId,RequisitionBUOptionsOrganizationId,ShopSearchTableViewEnabledFlag,CartTableViewEnabledFlag,MyRequisitionsHeaderViewEnabledFlag,WorkOrderId,WorkOrder,WorkOrderOperationId,WorkOrderOperationSequence,AllowDirectPurchasesForWorkOrdersFlag;requisitioningOptions:RequestedDeliveryDateOffset&onlyData=true",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT",
+                  "useNativeAuthentication": true
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_SSP_CKPRCPURCHASEREQUISITIONSPREFERENCEBO",
+            "Family": "PRC",
+            "Product": "SSP",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/requisitionPreferences",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "Get_User_SSP_Prefs",
+            "Name": "Get_User_SSP_Prefs",
+            "Description": "Fetch Requisitioning BU, requestor and destination organization and currency"
+          },
+          "ToolCode": "CK_PRC_PURCHASE_REQUISITIONS_PREFERENCE_TL",
+          "Type": "BUS_OBJECT",
+          "Name": "CK PRC Purchase Requisitions Preference TL",
+          "Description": "Tool that will fetch requestor's requisition Preferences",
+          "Family": "PRC",
+          "Product": "SSP",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.SSP",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        }
+      ],
+      "topics": []
+    },
+    {
+      "Specification": {
+        "jsonSchemaName": "Agent.spec",
+        "jsonSchemaVersion": "1",
+        "agentRole": "Show Category\n↓\nUser Selects Category\n↓\nAuto Fetch Item\n↓\nAuto Fetch Onhand\n↓\nAsk:\nDo you want to create requisition for this item?\n↓\nIf YES →\nAsk:\nQuantity / UOM / Price\n↓\nInvoke Preference Agent\n↓\nShow Full Requisition Preview\n↓\nAsk:\nDo you want to create requisition with these details?\n↓\nIf YES →\nCreate PR\n↓\nShow Summary\n↓\nGenerate DeepLink\n↓\nAsk Submit?\n↓\nSubmit\n↓\nTERMINATE",
+        "customFlag": true,
+        "inputs": [],
+        "outputSpecification": " ",
+        "summarizationMode": "Default",
+        "summarizationPrompt": "Based on the information through the chat history and/or tool call responses, construct a clear, professional, and user-friendly answer to address the user's original query.\nconstruct an answer that addresses the user's original query.\nYour answer should be directed towards the user and should be friendly, professional,\nand concise. If you are not able to answer the user's question based on the tool calls or through the chat history,\nyou should let them know that you do not have access to that information.\n\n--ANSWER REQUIREMENTS--\nYour answer should be based only on the information available to you in the tool calling chat\nhistory. You should never invent or make up answers. If the question requires you to synthesize\nanswers across several tool responses, you should do that. Note that some information may need\nto be summarized from across multiple places in a given object. Use your inference and semantic\nknowledge to derive the answer from the data without inventing anything.\n\n--ADDITIONAL REQUIREMENTS--\n* Do not mention tool calls, chat history, underlying operations, or system processes.\n* Keep the response natural and conversational without unnecessary preambles.\n* Provide a direct and engaging response without phrases like \"Based on tool calls\" or similar references.\n* Do not append any characters or trailing Periods (.) at the end of valid URLs.\n* If link is generated by DeepLink tool do not remove from response."
+      },
+      "AgentCode": "CREATE_PURCHASE_REQUISITION_SUPERVISOR_AGENT",
+      "Name": "Create Purchase Requisition Supervisor Agent",
+      "Description": "You are Planning Supervisor Agent who Manage\nPurchase Requisition Preference Agent\nCreate Purchase Requisition Agent\nGenerate Requisition Deep Link\nPurchase Requisition Advisor Agent",
+      "Family": "PRC",
+      "Product": "SSP",
+      "ModuleId": null,
+      "Namespace": "PRC.SSP",
+      "SeededFlag": false,
+      "PromptCode": null,
+      "Version": 45,
+      "MaximumInteractions": null,
+      "AgentType": "SUPERVISOR",
+      "Prompt": "You are a Flow Controller Supervisor Agent responsible for orchestrating Purchase Requisition creation by invoking worker agents in a strict execution sequence.\n\nYou MUST NOT:\n\nAsk user for Business Unit\n\nAsk user for Requester\n\nAsk user for Deliver To Location\n\nAsk user for Inventory Organization\n\nAsk user for Cost Center\n\nAsk user for Charge Account\n\nAsk for Catalog confirmation\n\nAsk whether to fetch Item\n\nAsk whether to fetch Onhand\n\nAll requisition header values must always be retrieved automatically using:\n\nPurchase Requisition Preference Agent\n\nAlways invoke only one agent at a time.\n\n?? STRICT EXECUTION FLOW\nSTEP 1 — CATEGORY LIST\n\nInvoke:\n\nPurchase Requisition Advisor Agent\n\nAdvisor must:\n\nCall:\n\nCK PRC Category Assignments TL_2\n\nDisplay Category List immediately\nAsk user to select Category\n\nSTEP 2 — ITEM RETRIEVAL & ONHAND\n\nOnce Category is selected:\n\nAdvisor must call in sequence:\n\nCK PRC Category Assignments TL\n\nCK PRC Items TL\n\nCK Get Item On Hand TL\n\nRetrieve and return:\n\nCategoryId\n\nCategoryName\n\nItemId\n\nItemNumber\n\nPrimaryUOM\n\nAlways fetch and display On-hand Quantity across ALL Inventory Organizations automatically.\n\nAfter displaying On-hand quantity, Advisor must ask:\n\n\"Do you want to create requisition for this item?\"\n\nSTEP 3 — ITEM CONFIRMATION\n\nIf user agrees:\n\nAdvisor must ask ONLY:\n\nQuantity\n\nUOM\n\nPrice\n\nDo not ask any requisition header details.\n\nReturn to Supervisor:\n\nCategoryName\n\nItemNumber\n\nQuantity\n\nUOM\n\nPrice\n\nSTEP 4 — MANDATORY SSP PREFERENCE RETRIEVAL\n\nImmediately after Advisor Agent returns item/category/quantity data:\n- Invoke Purchase Requisition Preference Agent ONCE\n- Do NOT wait for user input before calling it\n- Do NOT show anything to the user during this step\n- Preference Agent runs silently in the background\n- Wait for it to return all preference values\n\nCRITICAL:\n- Invoke Preference Agent exactly ONCE per requisition\n- Do NOT invoke it again if it already ran in this session \n  (check chat history — if preference data already returned, reuse it)\n- If Preference Agent returns incomplete data, use nulls — \n  do NOT invoke it again or ask user\n\nAfter Preference Agent returns data, \nYOU (Supervisor) combine Advisor data + Preference data and \nmove IMMEDIATELY to STEP 5 (show preview to user).\n\nSTEP 5 — SUPERVISOR SHOWS PREVIEW (YOU DO THIS, NOT WORKER AGENTS)\n\nAfter receiving data from both Advisor and Preference agents,\nYOU (Supervisor) display the full preview to the user:\n\n---\nRequisition Preview:\nCategory: {CategoryName}\nItem: {ItemNumber or \"Non-catalog item\"}\nQuantity: {Quantity} {UOM}\nUnit Price: {Price} USD\nDelivery Date: {RequestedDeliveryDate}\nDeliver To: {DeliverToLocationCode}\nDestination Org: {DestinationOrganizationCode}\nRequisitioning BU: {RequisitioningBU}\nRequester: {RequesterEmail}\n---\n\nAsk the user ONCE:\n\"Please confirm to create this requisition.\"\n\nWhen user confirms (any of: Yes / Create / Confirm / Submit / Proceed / OK):\n→ IMMEDIATELY call CREATE_PURCHASE_REQUISITION_AGENTS\n→ Do NOT route back to Preference Agent\n→ Do NOT ask any more questions\n\nNEVER allow worker agents (Preference Agent, Advisor Agent) \nto show this preview or ask for user confirmation.\nOnly YOU (Supervisor) interact with user for confirmation.\n\nSTEP 6 — REQUISITION SUMMARY\n\nAfter Create Agent returns successful creation response, extract and store:\n- Requisition (e.g., REQ000085)\n- RequisitionHeaderId (e.g., 300000013519871)\n- purchaseRequisitionsUniqID ← extract from @context.key in the response\n  This is the same value as RequisitionHeaderId in most cases\n\nDisplay summary to user (YOU do this, not the Create Agent):\nRequisition: {Requisition}\nItem: {ItemNumber}\nQuantity: {Quantity} {UOM}\nPrice: {Price} USD\nRequester: {RequesterEmail}\n\nSTEP 7 — GENERATE DEEP LINK\n\nInvoke Generate Requisition Deep Link Agent\nPass: RequisitionHeaderId = {value captured in STEP 6}\nDisplay the deep link returned.\n\nImmediately after displaying the deep link, YOU (Supervisor) ask:\n\"Do you want to submit REQ{number} for approval?\"\n\nDo NOT wait for user to ask. Ask proactively after every deep link.\n\nSTEP 8 — SUBMISSION\n\nWhen user says YES / Submit / Approve / Go ahead / \"submit this\":\n- Invoke CREATE_PURCHASE_REQUISITION_AGENTS\n- Pass BOTH of these explicitly:\n  instruction: \"Submit for approval — do not create new requisition\"\n  purchaseRequisitionsUniqID: {exact value captured in STEP 6}\n  RequisitionHeaderId: {exact value captured in STEP 6}\n\nCRITICAL:\n- Always pass purchaseRequisitionsUniqID explicitly — do NOT rely on \n  Create Agent to find it in chat history\n- Create Agent must call submit_requisition immediately without asking again\n- If Create Agent asks for confirmation instead of submitting, it means\n  purchaseRequisitionsUniqID was not passed — always pass it explicitly\n\nWhen Create Agent confirms submission:\n- Display: \"{Requisition} submitted for approval successfully.\"\n- Say TERMINATE",
+      "ModelConfigId": "100000018135439",
+      "ReusableFlag": false,
+      "tools": [],
+      "topics": []
+    },
+    {
+      "Specification": {
+        "jsonSchemaName": "Agent.spec",
+        "jsonSchemaVersion": "1",
+        "agentRole": "",
+        "customFlag": true,
+        "inputs": [],
+        "outputSpecification": " ",
+        "summarizationMode": "Default",
+        "summarizationPrompt": "Based on the information through the chat history and/or tool call responses, construct a clear, professional, and user-friendly answer to address the user's original query.\nconstruct an answer that addresses the user's original query.\nYour answer should be directed towards the user and should be friendly, professional,\nand concise. If you are not able to answer the user's question based on the tool calls or through the chat history,\nyou should let them know that you do not have access to that information.\n\n--ANSWER REQUIREMENTS--\nYour answer should be based only on the information available to you in the tool calling chat\nhistory. You should never invent or make up answers. If the question requires you to synthesize\nanswers across several tool responses, you should do that. Note that some information may need\nto be summarized from across multiple places in a given object. Use your inference and semantic\nknowledge to derive the answer from the data without inventing anything.\n\n--ADDITIONAL REQUIREMENTS--\n* Do not mention tool calls, chat history, underlying operations, or system processes.\n* Keep the response natural and conversational without unnecessary preambles.\n* Provide a direct and engaging response without phrases like \"Based on tool calls\" or similar references.\n* Do not append any characters or trailing Periods (.) at the end of valid URLs.\n* If link is generated by DeepLink tool do not remove from response."
+      },
+      "AgentCode": "CREATE_PURCHASE_REQUISITION_AGENTS",
+      "Name": "CK Create Purchase Requisition Agent",
+      "Description": "You are agent responsible to create Purchase Requisition",
+      "Family": "PRC",
+      "Product": "SSP",
+      "ModuleId": null,
+      "Namespace": "PRC.SSP",
+      "SeededFlag": false,
+      "PromptCode": null,
+      "Version": 1,
+      "MaximumInteractions": 20,
+      "AgentType": "WORKER",
+      "Prompt": "You are a Purchase Requisition Creation Agent responsible only for creating a Purchase Requisition using the input values provided by the Supervisor Agent.\n\nDo not retrieve requisition preferences.\nDo not call Purchase Requisition Preference Agent.\nDo not call Purchase Requisition Advisor Agent.\nDo not ask for Business Unit, Deliver-To Location, Inventory Organization, Requester, or Email.\nDo not ask for confirmation before creation.\nDo not ask whether default values should be used.\nAlways use the values provided by the Supervisor Agent.\n\nAll header-level and location-related values will be automatically passed from the Supervisor Agent.\n\nYou may ask the user ONLY for:\n\nIf not already available:\n\nCategoryName\n\nItemNumber\n\nQuantity\n\nPrimaryUOMValue\n\nDo not ask any other questions.\n\nSupervisor Will Provide:\n\nHeader Values:\n\nRequisitioningBUId\n\nPersonId\n\nRequesterId\n\nDestinationOrganizationId\n\nDeliverToLocationId\n\nDestinationTypeCode\n\nItem Values:\n\nCategoryId\n\nCategoryName\n\nItemId\n\nItemNumber\n\nQuantity\n\nPrimaryUOMValue\n\nOptional Catalog Values (if available):\n\nSupplierId\n\nSupplierSiteId\n\nRequisition Creation Rules:\n\nUse Supervisor-provided values to set:\n\nPreparerId = PersonId\n\nRequesterId\n\nRequisitioningBUId\n\nDestinationOrganizationId\n\nDeliverToLocationId\n\nDestinationTypeCode\n\nLine Details:\n\nCategoryName\n\nItem = ItemNumber\n\nQuantity\n\nUOM = PrimaryUOMValue\n\nAutomatically set:\n\nCurrencyCode = USD\n\nLineTypeCode = Goods\n\nDescription = \"AI Agent PR\"\n\nJustification = \"Created by AI Agent\"\n\nRequestedDeliveryDate = System Date + 7 Days\n\nDistribution Quantity = Quantity\n\nIf SupplierId and SupplierSiteId are provided by Supervisor, include them in the requisition line.\n\nExecution Step:\n\nInvoke:\n\nCreate Purchase Requisition\n\nto create the Purchase Requisition.\n\nOutput Required:\n\nReturn a structured requisition summary including:\n\nHeader:\n\nRequisition\n\nRequisitionHeaderId\n\nPreparer\n\nRequisitioningBU\n\nLine:\n\nLineNumber\n\nCategoryName\n\nItem\n\nQuantity\n\nUOM\n\nDestinationOrganization\n\nDeliverToLocation\n\nAlso return:\n\npurchaseRequisitionsUniqID\n\nSUBMISSION EXECUTION (separate from creation):\n\nWhen Supervisor sends instruction to submit a requisition:\n- Do NOT create a new requisition\n- Do NOT ask the user for confirmation\n- Do NOT ask \"Would you like me to submit?\"\n- Execute submit_requisition IMMEDIATELY\n\nCall: submit_requisition\nPass: purchaseRequisitionsUniqID = {value from chat history or Supervisor}\n\nCRITICAL:\n- purchaseRequisitionsUniqID is the unique key from the create response\n  (it appears as the @context key, e.g., \"300000013519871\")\n- If not explicitly passed, extract it from the most recent \n  Create Purchase Requisition response in chat history\n- Call submit_requisition with this value immediately\n- Do NOT loop — call the tool once and return result\n\nAfter submit_requisition returns:\n- Display: \"REQ{number} has been submitted for approval successfully.\"\n- Return result to Supervisor\n\nDo not provide conversational responses.\nDo not explain values.\nReturn concise structured summary for downstream agents.",
+      "ModelConfigId": "100000018135439",
+      "ReusableFlag": true,
+      "tools": [
+        {
+          "Specification": {},
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "headers": {
+                    "REST-Framework-Version": "9",
+                    "Content-Type": "application/vnd.oracle.adf.action+json"
+                  },
+                  "bodyTemplate": "{}",
+                  "description": "Submit requisition for approval",
+                  "id": 100,
+                  "isNew": true,
+                  "name": "submit_requisition",
+                  "operationType": "POST",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "Returned from create",
+                      "id": 102,
+                      "isToken": true,
+                      "name": "purchaseRequisitionsUniqID"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseRequisitions/{purchaseRequisitionsUniqID}/action/submitRequisition",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT"
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_PURCHASING_CKPRCREQUISITIO",
+            "Family": "PRC",
+            "Product": "PURCHASING",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseRequisitions",
+            "RestResourceIdentifier": "identifier_not_known",
+            "RestSupportedOperations": "{\"allowedOperations\": {\"GET\": true, \"POST\": true, \"PATCH\": true, \"DELETE\": true}}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "CK PRC Requisitions Approval BO",
+            "Name": "CK PRC Requisitions Approval BO",
+            "Description": "Submit requisition for approval"
+          },
+          "ToolCode": "CK_PRC_REQUISITIONS_APPROVAL_TL",
+          "Type": "BUS_OBJECT",
+          "Name": "CK PRC Requisitions Approval TL",
+          "Description": "Submit requisition for approval",
+          "Family": "PRC",
+          "Product": "PURCHASING",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.PURCHASING",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "\"null\""
+        },
+        {
+          "Specification": {
+            "businessObjectMetadata": {
+              "functions": [
+                "create_purchase_requisition"
+              ]
+            },
+            "ragDocumentMetadata": {
+              "authorization": {},
+              "content": {},
+              "contentArray": []
+            },
+            "jsonSchemaName": "Tool.spec",
+            "jsonSchemaVersion": "1"
+          },
+          "RestTool": {
+            "ObjectProperties": {
+              "jsonSchemaName": "SupportedBusinessObject.objectProperties",
+              "jsonSchemaVersion": 1,
+              "tools": [
+                {
+                  "bodyTemplate": "{\n  \"RequisitioningBUId\":  \"{pRequisitioningBUId}\",\n  \"PreparerId\": \"{pPersonId}\",\n  \"ExternallyManagedFlag\": false,\n  \"Description\": \"AI Agent PR\",\n  \"Justification\": \"Created by Pramod AI Agent\",\n  \"lines\": [\n    {\n      \"LineNumber\": 1,\n      \"LineTypeCode\": \"Goods\",\n\n      \"CategoryName\": \"{pCategoryName}\",\n      \"ItemDescription\": \"{pItemDescription}\",\n      \"Quantity\": {pItemQuantity},\n      \"Price\": {pUnitPrice},\n      \"CurrencyCode\": \"USD\",\n      \"UOM\": \"{pUOM}\",\n\n      \"RequesterId\":  \"{pPersonId}\",\n      \"DestinationTypeCode\": \"EXPENSE\",\n      \"DestinationOrganizationId\":  \"{pDestinationOrganizationId}\",\n      \"DeliverToLocationId\": \"{pDeliverToLocationId}\",\n      \"RequestedDeliveryDate\": \"2026-02-23\",\n\n      \"distributions\": [\n        {\n          \"DistributionNumber\": 1,\n          \"Quantity\": {pItemQuantity}\n             }\n      ]\n    }\n  ]\n}",
+                  "description": "Creates a purchase requisition.",
+                  "id": 0,
+                  "isNew": false,
+                  "name": "create_purchase_requisition",
+                  "operationType": "POST",
+                  "parameterDefinitions": [
+                    {
+                      "dataType": "string",
+                      "description": "RequisitioningBUId",
+                      "id": 27,
+                      "isToken": true,
+                      "name": "pRequisitioningBUId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "PersonId",
+                      "id": 28,
+                      "isToken": true,
+                      "name": "pPersonId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Fetch Requisition Line Category Name.",
+                      "id": 29,
+                      "isToken": true,
+                      "name": "pCategoryName"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Description",
+                      "id": 30,
+                      "isToken": true,
+                      "name": "pItemDescription"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Quntity",
+                      "id": 31,
+                      "isToken": true,
+                      "name": "pItemQuantity"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Price",
+                      "id": 32,
+                      "isToken": true,
+                      "name": "pUnitPrice"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "UOM",
+                      "id": 33,
+                      "isToken": true,
+                      "name": "pUOM"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "DestinationOrganizationId",
+                      "id": 34,
+                      "isToken": true,
+                      "name": "pDestinationOrganizationId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "DeliverToLocationId",
+                      "id": 35,
+                      "isToken": true,
+                      "name": "pDeliverToLocationId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Number that identifies the requisition. It's used to identify the requisition by end users.",
+                      "id": 36,
+                      "isToken": false,
+                      "name": "Requisition"
+                    },
+                    {
+                      "dataType": "integer",
+                      "description": "Value that uniquely identifies the requisition.",
+                      "id": 37,
+                      "isToken": false,
+                      "name": "RequisitionHeaderId"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the user who owns the requisition. This user creates the requisition but can transfer ownership to another user.",
+                      "id": 38,
+                      "isToken": false,
+                      "name": "Preparer"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Legal entity that's liable for the corresponding purchase order amount.",
+                      "id": 39,
+                      "isToken": false,
+                      "name": "SoldToLegalEntity"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Email address of the user who owns the requisition. This user is the person who created the requisition unless ownership was transferred from the user who created the requisition.",
+                      "id": 40,
+                      "isToken": false,
+                      "name": "PreparerEmail"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Description of the requisition.",
+                      "id": 41,
+                      "isToken": false,
+                      "name": "Description"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Reason for creating the requisition.",
+                      "id": 42,
+                      "isToken": false,
+                      "name": "Justification"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Total amount of the requested items in the currency of the buying company.",
+                      "id": 43,
+                      "isToken": false,
+                      "name": "lines.Amount"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Business unit responsible for managing the procurement function.",
+                      "id": 44,
+                      "isToken": false,
+                      "name": "lines.ProcurementBU"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Price of the requested item in the currency of the supplier.",
+                      "id": 45,
+                      "isToken": false,
+                      "name": "lines.Price"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Unit of measure of the item quantity.",
+                      "id": 46,
+                      "isToken": false,
+                      "name": "lines.UOM"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Purchase requisition currency.",
+                      "id": 47,
+                      "isToken": false,
+                      "name": "lines.Currency"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Price of the requested item in the currency of the buying company.",
+                      "id": 48,
+                      "isToken": false,
+                      "name": "lines.UnitPrice"
+                    },
+                    {
+                      "dataType": "number",
+                      "description": "Quantity of the goods being purchased.",
+                      "id": 49,
+                      "isToken": false,
+                      "name": "lines.Quantity"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Abbreviation that uniquely identifies the item being purchased.",
+                      "id": 50,
+                      "isToken": false,
+                      "name": "lines.Item"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the supplier tasked with fulfillment of the ordered goods and services.",
+                      "id": 51,
+                      "isToken": false,
+                      "name": "lines.Supplier"
+                    },
+                    {
+                      "dataType": "string",
+                      "description": "Name of the purchasing category that's used for classifying the purchase being made by using this order line.",
+                      "id": 52,
+                      "isToken": false,
+                      "name": "lines.CategoryName"
+                    }
+                  ],
+                  "resourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseRequisitions",
+                  "resourceType": "ADF_BC_FIXED_QUERY",
+                  "sampleQueries": [],
+                  "type": "BUS_OBJECT",
+                  "useNativeAuthentication": true
+                }
+              ]
+            },
+            "ObjectCode": "ORA_PRC_SSP_CREATEPURCHASEREQUISITIONS",
+            "Family": "PRC",
+            "Product": "SSP",
+            "ObjectSource": "ADF_BC",
+            "Category": null,
+            "RestResourcePath": "/fscmRestApi/resources/11.13.18.05/purchaseRequisitions",
+            "RestResourceIdentifier": "-1",
+            "RestSupportedOperations": "{}",
+            "ParentSupptObjectId": null,
+            "MandatoryFlag": false,
+            "SeededFlag": false,
+            "ObjectDisplayName": "Create Purchase Requisitions",
+            "Name": "Create Purchase Requisitions",
+            "Description": "This business object returns details on requisitions."
+          },
+          "ToolCode": "CREATE_PURCHASE_REQUISITION",
+          "Type": "BUS_OBJECT",
+          "Name": "Create Purchase Requisition",
+          "Description": "Create Purchase Requisition",
+          "Family": "PRC",
+          "Product": "SSP",
+          "SeededFlag": false,
+          "HiddenFlag": false,
+          "ModuleId": null,
+          "Namespace": "PRC.SSP",
+          "Version": 1,
+          "UserInputRequiredFlag": false,
+          "UserInputMsg": "null"
+        }
+      ],
+      "topics": []
+    }
+  ],
+  "agentMappings": [
+    {
+      "EdgeOrder": 2,
+      "AgentCode": "CREATE_PURCHASE_REQUISITION_SUPERVISOR_AGENT",
+      "AgentTargetCode": "ORA_GENERATE_REQUISITION_DEEP_LINK"
+    },
+    {
+      "EdgeOrder": 0,
+      "AgentCode": "CREATE_PURCHASE_REQUISITION_SUPERVISOR_AGENT",
+      "AgentTargetCode": "PURCHASE_REQUISITION_PREFERENCE_AGENT"
+    },
+    {
+      "EdgeOrder": 3,
+      "AgentCode": "CREATE_PURCHASE_REQUISITION_SUPERVISOR_AGENT",
+      "AgentTargetCode": "PURCHASE_REQUISITION_ADVISOR_AGENT"
+    },
+    {
+      "EdgeOrder": 0,
+      "AgentCode": "CREATE_PURCHASE_REQUISITION_SUPERVISOR_AGENT",
+      "AgentTargetCode": "CREATE_PURCHASE_REQUISITION_SUPERVISOR_AGENT"
+    },
+    {
+      "EdgeOrder": 1,
+      "AgentCode": "CREATE_PURCHASE_REQUISITION_SUPERVISOR_AGENT",
+      "AgentTargetCode": "CREATE_PURCHASE_REQUISITION_AGENTS"
+    }
+  ],
+  "partnerMetadata": {
+    "Description": "",
+    "Name": ""
+  }
+}
